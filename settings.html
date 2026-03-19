@@ -1,0 +1,196 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Settings - StockPilot</title>
+ <style>
+ 
+ #telegramForm {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+}
+
+#telegramForm input, #telegramForm button {
+  padding: 10px;
+}
+
+#settingsStatus {
+  margin-top: 15px;
+  font-weight: bold;
+  color: green;
+}
+
+ 
+/* Reset + Base */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  display: flex;
+  background: #ecf0f1;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 200px;
+  background: #2c3e50;
+  color: #fff;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.sidebar h2 {
+  margin: 0 0 20px;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar ul li {
+  margin: 10px 0;
+}
+
+.sidebar ul li a {
+  color: #fff;
+  text-decoration: none;
+  display: block;
+  padding: 6px;
+  border-radius: 4px;
+}
+
+.sidebar ul li a.active,
+.sidebar ul li a:hover {
+  background: #34495e;
+}
+
+/* Main content */
+.main {
+  flex: 1;
+  padding: 20px;
+}
+
+.main h1 {
+  color: #2c3e50;
+  margin-top: 0;
+}
+
+/* Telegram Settings Form */
+#telegramForm {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+}
+
+#telegramForm input {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+#telegramForm button {
+  padding: 10px 15px;
+  background: #3498db;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#telegramForm button:hover {
+  background: #2980b9;
+}
+
+/* Status message */
+#settingsStatus {
+  margin-top: 15px;
+  font-weight: bold;
+  color: green;
+}
+
+
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>StockPilot</h2>
+    <ul>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="inventory.html">Inventory</a></li>
+      <li><a href="sales.html">Sales</a></li>
+      <li><a href="subscription.html">Subscription</a></li>
+      <li><a href="settings.html" class="active">Settings</a></li>
+      <li><a href="login.html">Logout</a></li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <h1>Settings</h1>
+
+    <!-- Telegram Settings Form -->
+    <form id="telegramForm">
+      <input type="text" id="telegram_token" placeholder="Telegram Bot Token" required>
+      <input type="text" id="telegram_chat_id" placeholder="Telegram Chat ID" required>
+      <button type="submit">Save Settings</button>
+    </form>
+
+    <div id="settingsStatus"></div>
+  </div>
+
+  <script>
+  // Load existing settings
+function loadSettings() {
+  const shop_id = localStorage.getItem("shop_id");
+
+  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+    method: "POST",
+    body: JSON.stringify({action:"getSettings", shop_id:shop_id})
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.status === "success") {
+      document.getElementById("telegram_token").value = data.settings.telegram_token || "";
+      document.getElementById("telegram_chat_id").value = data.settings.telegram_chat_id || "";
+    }
+  });
+}
+
+// Save settings
+document.getElementById("telegramForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const shop_id = localStorage.getItem("shop_id");
+
+  const data = {
+    action: "saveSettings",
+    shop_id: shop_id,
+    telegram_token: document.getElementById("telegram_token").value,
+    telegram_chat_id: document.getElementById("telegram_chat_id").value
+  };
+
+  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+    method: "POST",
+    body: JSON.stringify(data)
+  })
+  .then(res => res.json())
+  .then(resp => {
+    document.getElementById("settingsStatus").innerText = resp.message;
+  });
+});
+
+// Initial load
+document.addEventListener("DOMContentLoaded", loadSettings);
+
+  
+  </script>
+</body>
+</html>
+
+
+
+
+
+

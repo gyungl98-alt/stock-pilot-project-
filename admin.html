@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel - StockPilot</title>
+  <style> 
+  .main h2 {
+  margin-top: 30px;
+}
+
+#shopsTable, #paymentsTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+#shopsTable th, #shopsTable td,
+#paymentsTable th, #paymentsTable td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: center;
+}
+
+#shopsTable th, #paymentsTable th {
+  background: #f4f4f4;
+}
+
+#paymentsTable button {
+  padding: 6px 12px;
+  background: #2ecc71;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#paymentsTable button:hover {
+  background: #27ae60;
+}
+
+
+/* Reset + Base */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  display: flex;
+  background: #ecf0f1;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 220px;
+  background: #2c3e50;
+  color: #fff;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.sidebar h2 {
+  margin: 0 0 20px;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar ul li {
+  margin: 12px 0;
+}
+
+.sidebar ul li a {
+  color: #fff;
+  text-decoration: none;
+  display: block;
+  padding: 8px;
+  border-radius: 4px;
+}
+
+.sidebar ul li a.active,
+.sidebar ul li a:hover {
+  background: #34495e;
+}
+
+/* Main content */
+.main {
+  flex: 1;
+  padding: 20px;
+}
+
+.main h1 {
+  color: #2c3e50;
+  margin-top: 0;
+}
+
+.main h2 {
+  margin-top: 30px;
+  color: #2c3e50;
+}
+
+/* Tables */
+#shopsTable, #paymentsTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+#shopsTable th, #shopsTable td,
+#paymentsTable th, #paymentsTable td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: center;
+}
+
+#shopsTable th, #paymentsTable th {
+  background: #3498db;
+  color: #fff;
+}
+
+/* Payment Action Button */
+#paymentsTable button {
+  padding: 6px 12px;
+  background: #2ecc71;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#paymentsTable button:hover {
+  background: #27ae60;
+}
+
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>StockPilot Admin</h2>
+    <ul>
+      <li><a href="admin.html" class="active">Admin Dashboard</a></li>
+      <li><a href="login.html">Logout</a></li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <h1>Admin Panel</h1>
+
+    <!-- Shops Overview -->
+    <h2>All Shops</h2>
+    <table id="shopsTable">
+      <thead>
+        <tr>
+          <th>Shop ID</th>
+          <th>Shop Name</th>
+          <th>Owner Email</th>
+          <th>Created Date</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <!-- Payments Overview -->
+    <h2>Payments</h2>
+    <table id="paymentsTable">
+      <thead>
+        <tr>
+          <th>Payment ID</th>
+          <th>Shop ID</th>
+          <th>Transaction ID</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+// Load all shops
+function loadShops() {
+  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+    method: "POST",
+    body: JSON.stringify({action:"getAllShops"})
+  })
+  .then(res => res.json())
+  .then(data => {
+    const tbody = document.querySelector("#shopsTable tbody");
+    tbody.innerHTML = "";
+    data.shops.forEach(shop => {
+      const row = `<tr>
+        <td>${shop.shop_id}</td>
+        <td>${shop.shop_name}</td>
+        <td>${shop.owner_email}</td>
+        <td>${new Date(shop.created_date).toLocaleDateString()}</td>
+      </tr>`;
+      tbody.innerHTML += row;
+    });
+  });
+}
+
+// Load all payments
+function loadPayments() {
+  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+    method: "POST",
+    body: JSON.stringify({action:"getAllPayments"})
+  })
+  .then(res => res.json())
+  .then(data => {
+    const tbody = document.querySelector("#paymentsTable tbody");
+    tbody.innerHTML = "";
+    data.payments.forEach(p => {
+      const row = `<tr>
+        <td>${p.id}</td>
+        <td>${p.shop_id}</td>
+        <td>${p.transaction_id}</td>
+        <td>₹${p.amount}</td>
+        <td>${p.status}</td>
+        <td>
+          ${p.status === "pending" ? `<button onclick="approvePayment('${p.id}', '${p.shop_id}')">Approve</button>` : ""}
+        </td>
+      </tr>`;
+      tbody.innerHTML += row;
+    });
+  });
+}
+
+// Approve payment
+function approvePayment(paymentId, shopId) {
+  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+    method: "POST",
+    body: JSON.stringify({action:"approvePayment", payment_id:paymentId, shop_id:shopId})
+  })
+  .then(res => res.json())
+  .then(resp => {
+    alert(resp.message);
+    loadPayments();
+  });
+}
+
+// Initial load
+document.addEventListener("DOMContentLoaded", () => {
+  loadShops();
+  loadPayments();
+});
+
+
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Inventory - StockPilot</title>
+  <style>
+  form {
+  margin-bottom: 20px;
+  display: flex;
+  gap: 10px;
+}
+
+form input, form button {
+  padding: 8px;
+}
+
+.filters {
+  margin-bottom: 20px;
+  display: flex;
+  gap: 10px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table th, table td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: center;
+}
+
+table th {
+  background: #f4f4f4;
+}
+
+/* added css */
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  display: flex;
+}
+
+.sidebar {
+  width: 200px;
+  background: #333;
+  color: #fff;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.sidebar h2 {
+  margin: 0 0 20px;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar ul li {
+  margin: 10px 0;
+}
+
+.sidebar ul li a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.sidebar ul li a.active {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.main {
+  flex: 1;
+  padding: 20px;
+}
+.main h1 {
+  margin-top: 0;  
+}
+
+   </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>StockPilot</h2>
+    <ul>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="inventory.html" class="active">Inventory</a></li>
+      <li><a href="sales.html">Sales</a></li>
+      <li><a href="subscription.html">Subscription</a></li>
+      <li><a href="settings.html">Settings</a></li>
+      <li><a href="login.html">Logout</a></li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <h1>Inventory</h1>
+
+    <!-- Add Product Form -->
+    <form id="addProductForm">
+      <input type="text" id="name" placeholder="Product Name" required>
+      <input type="text" id="category" placeholder="Category" required>
+      <input type="number" id="stock" placeholder="Stock" required>
+      <input type="number" id="price" placeholder="Price" required>
+      <input type="number" id="min_stock" placeholder="Min Stock" required>
+      <button type="submit">Add Product</button>
+    </form>
+
+    <!-- Search & Filters -->
+    <div class="filters">
+      <input type="text" id="searchQuery" placeholder="Search product...">
+      <select id="categoryFilter">
+        <option value="">All Categories</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Clothing">Clothing</option>
+        <option value="Food">Food</option>
+      </select>
+      <label>
+        <input type="checkbox" id="lowStockFilter"> Low Stock Only
+      </label>
+      <button onclick="loadProducts()">Apply Filters</button>
+    </div>
+
+    <!-- Product Table -->
+    <table id="productsTable">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Category</th>
+          <th>Stock</th>
+          <th>Price</th>
+          <th>Min Stock</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    // Load products with filters
+function loadProducts() {
+  const shop_id = localStorage.getItem("shop_id");
+  const query = document.getElementById("searchQuery").value;
+  const category = document.getElementById("categoryFilter").value;
+  const lowStock = document.getElementById("lowStockFilter").checked;
+
+  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+    method: "POST",
+    body: JSON.stringify({
+      action: "searchProducts",
+      shop_id: shop_id,
+      query: query,
+      category: category,
+      lowStock: lowStock
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    const tbody = document.querySelector("#productsTable tbody");
+    tbody.innerHTML = "";
+    data.products.forEach(p => {
+      const row = `<tr>
+        <td>${p.name}</td>
+        <td>${p.category}</td>
+        <td>${p.stock}</td>
+        <td>₹${p.price}</td>
+        <td>${p.min_stock}</td>
+        <td>
+          <button onclick="editProduct('${p.id}')">Edit</button>
+          <button onclick="deleteProduct('${p.id}')">Delete</button>
+        </td>
+      </tr>`;
+      tbody.innerHTML += row;
+    });
+  });
+}
+
+// Add product
+document.getElementById("addProductForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const shop_id = localStorage.getItem("shop_id");
+
+  const data = {
+    action: "addProduct",
+    shop_id: shop_id,
+    name: document.getElementById("name").value,
+    category: document.getElementById("category").value,
+    stock: parseInt(document.getElementById("stock").value),
+    price: parseFloat(document.getElementById("price").value),
+    min_stock: parseInt(document.getElementById("min_stock").value)
+  };
+
+  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+    method: "POST",
+    body: JSON.stringify(data)
+  })
+  .then(res => res.json())
+  .then(resp => {
+    alert(resp.message || "Product added!");
+    loadProducts();
+  });
+});
+
+// Edit product
+function editProduct(id) {
+  const newName = prompt("Enter new name:");
+  if (!newName) return;
+  const shop_id = localStorage.getItem("shop_id");
+
+  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+    method: "POST",
+    body: JSON.stringify({
+      action: "updateProduct",
+      shop_id: shop_id,
+      id: id,
+      name: newName,
+      category: "Updated",
+      stock: 50,
+      price: 100,
+      min_stock: 10
+    })
+  })
+  .then(res => res.json())
+  .then(resp => {
+    alert(resp.message);
+    loadProducts();
+  });
+}
+
+// Delete product
+function deleteProduct(id) {
+  const shop_id = localStorage.getItem("shop_id");
+  if (!confirm("Delete this product?")) return;
+
+  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+    method: "POST",
+    body: JSON.stringify({
+      action: "deleteProduct",
+      shop_id: shop_id,
+      id: id
+    })
+  })
+  .then(res => res.json())
+  .then(resp => {
+    alert(resp.message);
+    loadProducts();
+  });
+}
+
+// Initial load
+document.addEventListener("DOMContentLoaded", loadProducts);
+
+  </script>
+</body>
+</html>
+
+
+
+
