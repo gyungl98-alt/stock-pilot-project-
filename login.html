@@ -89,7 +89,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
 
     if (data.status === "success") {
       localStorage.setItem("shop_id", data.shop_id);
-      window.location.href = "dashboard.html";
+      window.location.href = "index.html";
     } else {
       document.getElementById("loginStatus").innerText = data.message || "Invalid credentials";
     }
