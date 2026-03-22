@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>StockPilot Dashboard</title>
+  <style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  display: flex;
+}
+
+.sidebar {
+  width: 220px;
+  background: #2c3e50;
+  color: #fff;
+  height: 100vh;
+  padding: 20px;
+}
+
+.sidebar h2 {
+  margin-bottom: 20px;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar ul li {
+  margin: 15px 0;
+}
+
+.sidebar ul li a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.main {
+  flex: 1;
+  padding: 20px;
+}
+
+.widgets {
+  display: flex;
+  gap: 20px;
+}
+
+.widget {
+  background: #ecf0f1;
+  padding: 20px;
+  border-radius: 8px;
+  flex: 1;
+  text-align: center;
+  font-weight: bold;
+}
+
+.charts {
+  margin-top: 30px;
+  display: flex;
+  gap: 20px;
+}
+
+
+
+   </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>StockPilot</h2>
+    <ul>
+      <li><a href="dashboard.html" class="active">Dashboard</a></li>
+      <li><a href="inventory.html">Inventory</a></li>
+      <li><a href="sales.html">Sales</a></li>
+      <li><a href="subscription.html">Subscription</a></li>
+      <li><a href="settings.html">Settings</a></li>
+      <li><a href="login.html">Logout</a></li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <h1>Dashboard</h1>
+    <div class="widgets">
+      <div class="widget" id="totalProducts">Total Products: 0</div>
+      <div class="widget" id="lowStock">Low Stock Items: 0</div>
+      <div class="widget" id="todaySales">Today's Sales: ₹0</div>
+      <div class="widget" id="revenue">Revenue: ₹0</div>
+    </div>
+
+    <div class="charts">
+      <canvas id="salesChart"></canvas>
+      <canvas id="inventoryChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+// script.js
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Example: Fetch dashboard data from backend
+  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+    method: "POST",
+    body: JSON.stringify({action:"getSalesAnalytics", shop_id: localStorage.getItem("shop_id")})
+  })
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("todaySales").innerText = "Today's Sales: ₹" + data.todayRevenue;
+    document.getElementById("revenue").innerText = "Revenue: ₹" + data.monthRevenue;
+
+    // Chart.js example
+    const ctx = document.getElementById("salesChart").getContext("2d");
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: ["Today", "This Week", "This Month"],
+        datasets: [{
+          label: "Revenue",
+          data: [data.todayRevenue, data.weekRevenue, data.monthRevenue],
+          borderColor: "#3498db",
+          fill: false
+        }]
+      }
+    });
+  });
+});
+
+
+  </script>
+</body>
+</html>

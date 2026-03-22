@@ -50,7 +50,7 @@ document.getElementById("signupForm")?.addEventListener("submit", e => {
     document.getElementById("signupStatus").innerText = resp.message || "Signup successful!";
     if (resp.status === "success") {
       localStorage.setItem("shop_id", resp.shop_id);
-      window.location.href = "index.html";
+      window.location.href = "dashboard.html";
     }
   });
 });
