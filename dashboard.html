@@ -95,36 +95,90 @@ body {
   </div>
 
   <script>
-// script.js
+const API_URL = "https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec";
 
-document.addEventListener("DOMContentLoaded", () => {
-  // Example: Fetch dashboard data from backend
-  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+function fetchJson(payload) {
+  return fetch(API_URL, {
     method: "POST",
-    body: JSON.stringify({action:"getSalesAnalytics", shop_id: localStorage.getItem("shop_id")})
-  })
-  .then(res => res.json())
-  .then(data => {
-    document.getElementById("todaySales").innerText = "Today's Sales: ₹" + data.todayRevenue;
-    document.getElementById("revenue").innerText = "Revenue: ₹" + data.monthRevenue;
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).then(res => res.json());
+}
 
-    // Chart.js example
-    const ctx = document.getElementById("salesChart").getContext("2d");
-    new Chart(ctx, {
-      type: "line",
-      data: {
-        labels: ["Today", "This Week", "This Month"],
-        datasets: [{
-          label: "Revenue",
-          data: [data.todayRevenue, data.weekRevenue, data.monthRevenue],
-          borderColor: "#3498db",
-          fill: false
-        }]
-      }
-    });
+function getTodayDateKey(dateObj) {
+  return dateObj.toISOString().split('T')[0];
+}
+
+function updateWidgets(inventoryProducts, salesAnalytics) {
+  const totalProducts = inventoryProducts.length;
+  const lowStockItems = inventoryProducts.filter(p => Number(p.stock || 0) <= Number(p.min_stock || 0)).length;
+
+  document.getElementById("totalProducts").innerText = `Total Products: ${totalProducts}`;
+  document.getElementById("lowStock").innerText = `Low Stock Items: ${lowStockItems}`;
+  document.getElementById("todaySales").innerText = `Today's Sales: ₹${salesAnalytics.todayRevenue || 0}`;
+  document.getElementById("revenue").innerText = `Revenue: ₹${salesAnalytics.monthRevenue || 0}`;
+}
+
+let salesChart, inventoryChart;
+
+function renderCharts(analytics, inventoryProducts) {
+  const salesCtx = document.getElementById("salesChart").getContext("2d");
+  const invCtx = document.getElementById("inventoryChart").getContext("2d");
+
+  const salesData = {
+    labels: ["Today", "Week", "Month"],
+    datasets: [{
+      label: "Revenue",
+      data: [analytics.todayRevenue || 0, analytics.weekRevenue || 0, analytics.monthRevenue || 0],
+      borderColor: "#3498db",
+      backgroundColor: "rgba(52,152,219,0.3)",
+      fill: true
+    }]
+  };
+
+  const inventoryData = {
+    labels: ["In Stock", "Low Stock", "Out of Stock"],
+    datasets: [{
+      label: "Items",
+      data: [
+        inventoryProducts.filter(p => Number(p.stock || 0) > Number(p.min_stock || 0)).length,
+        inventoryProducts.filter(p => Number(p.stock || 0) <= Number(p.min_stock || 0) && Number(p.stock || 0) > 0).length,
+        inventoryProducts.filter(p => Number(p.stock || 0) <= 0).length
+      ],
+      backgroundColor: ["#2ecc71", "#f1c40f", "#e74c3c"]
+    }]
+  };
+
+  if (salesChart) salesChart.destroy();
+  salesChart = new Chart(salesCtx, { type: "line", data: salesData, options: { responsive: true } });
+
+  if (inventoryChart) inventoryChart.destroy();
+  inventoryChart = new Chart(invCtx, { type: "doughnut", data: inventoryData, options: { responsive: true } });
+}
+
+function loadDashboard() {
+  const shop_id = localStorage.getItem("shop_id");
+  if (!shop_id) {
+    alert('shop_id missing in localStorage');
+    return;
+  }
+
+  Promise.all([
+    fetchJson({ action: "getProducts", shop_id }),
+    fetchJson({ action: "getSalesAnalytics", shop_id })
+  ]).then(([inventoryResp, analyticsResp]) => {
+    const products = Array.isArray(inventoryResp.products) ? inventoryResp.products : (Array.isArray(inventoryResp) ? inventoryResp : []);
+    const analytics = analyticsResp || {};
+
+    updateWidgets(products, analytics);
+    renderCharts(analytics, products);
+  }).catch(err => {
+    console.error('Dashboard load failed', err);
+    alert('Unable to load dashboard data. Please reload.');
   });
-});
+}
 
+window.addEventListener('DOMContentLoaded', loadDashboard);
 
   </script>
 </body>

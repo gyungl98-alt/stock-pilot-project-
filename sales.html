@@ -188,79 +188,132 @@ body {
   </div>
 
   <script>
-// Record Sale
-document.getElementById("recordSaleForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const shop_id = localStorage.getItem("shop_id");
+const API_URL = "https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec";
 
-  const data = {
-    action: "recordSale",
-    shop_id: shop_id,
-    product_id: document.getElementById("product_id").value,
-    quantity: parseInt(document.getElementById("quantity").value),
-    price: parseFloat(document.getElementById("price").value)
-  };
-
-  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+function postJson(payload) {
+  return fetch(API_URL, {
     method: "POST",
-    body: JSON.stringify(data)
-  })
-  .then(res => res.json())
-  .then(resp => {
-    alert("Sale recorded! Amount: ₹" + resp.amount);
-    loadSales();
-    loadSalesAnalytics();
-  });
-});
-
-// Load Sales History
-function loadSales() {
-  const shop_id = localStorage.getItem("shop_id");
-
-  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
-    method: "POST",
-    body: JSON.stringify({action:"getSales", shop_id:shop_id})
-  })
-  .then(res => res.json())
-  .then(data => {
-    const tbody = document.querySelector("#salesTable tbody");
-    tbody.innerHTML = "";
-    data.sales.forEach(s => {
-      const row = `<tr>
-        <td>${s.id}</td>
-        <td>${s.product_id}</td>
-        <td>${s.quantity}</td>
-        <td>₹${s.amount}</td>
-        <td>${new Date(s.date).toLocaleString()}</td>
-      </tr>`;
-      tbody.innerHTML += row;
-    });
-  });
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  }).then(r => r.json());
 }
 
-// Load Sales Analytics
+function getProductById(shop_id, productId) {
+  return postJson({action: "getProducts", shop_id: shop_id})
+    .then(res => {
+      const products = Array.isArray(res.products) ? res.products : [];
+      return products.find(p => p.id === productId || p.product_id === productId || p.name === productId);
+    });
+}
+
+async function recordSale(event) {
+  event.preventDefault();
+  const shop_id = localStorage.getItem("shop_id");
+  const product_id = document.getElementById("product_id").value.trim();
+  const quantity = Number(document.getElementById("quantity").value);
+  const price = Number(document.getElementById("price").value);
+
+  if (!product_id || !quantity || quantity <= 0 || !price || price <= 0) {
+    alert('Fill all fields with valid values.');
+    return;
+  }
+
+  const product = await getProductById(shop_id, product_id);
+  if (!product) {
+    alert('Product not found in inventory, use exact ID or name.');
+    return;
+  }
+
+  if (Number(product.stock || 0) < quantity) {
+    alert('Insufficient stock. Available: ' + (product.stock || 0));
+    return;
+  }
+
+  const totalAmount = quantity * price;
+
+  const saleResp = await postJson({
+    action: "recordSale",
+    shop_id: shop_id,
+    product_id: product.id || product.product_id || product.name,
+    quantity: quantity,
+    price: price,
+    amount: totalAmount
+  });
+
+  if (!saleResp || saleResp.error) {
+    alert('Failed to record sale: ' + (saleResp?.message || saleResp?.error || 'unknown'));
+    return;
+  }
+
+  const newStock = Number(product.stock) - quantity;
+
+  await postJson({
+    action: "updateProduct",
+    shop_id: shop_id,
+    id: product.id,
+    name: product.name,
+    category: product.category,
+    stock: newStock,
+    price: product.price,
+    min_stock: product.min_stock
+  });
+
+  alert('Sale recorded! Amount: ₹' + totalAmount + '. Remaining stock: ' + newStock);
+  document.getElementById("recordSaleForm").reset();
+  loadSales();
+  loadSalesAnalytics();
+};
+
+document.getElementById("recordSaleForm").addEventListener("submit", recordSale);
+
+function loadSales() {
+  const shop_id = localStorage.getItem("shop_id");
+  postJson({action: "getSales", shop_id: shop_id})
+    .then(data => {
+      const rows = (Array.isArray(data.sales) ? data.sales : []).map(s => {
+        return `<tr>
+          <td>${s.id || ''}</td>
+          <td>${s.product_id || ''}</td>
+          <td>${s.quantity || 0}</td>
+          <td>₹${s.amount || 0}</td>
+          <td>${s.date ? new Date(s.date).toLocaleString() : ''}</td>
+        </tr>`;
+      }).join('');
+
+      const tbody = document.querySelector("#salesTable tbody");
+      tbody.innerHTML = rows || '<tr><td colspan="5">No sales found.</td></tr>';
+    })
+    .catch(err => {
+      console.error('getSales error', err);
+      document.querySelector("#salesTable tbody").innerHTML = '<tr><td colspan="5">Unable to load sales.</td></tr>';
+    });
+}
+
+let salesChart;
+
 function loadSalesAnalytics() {
   const shop_id = localStorage.getItem("shop_id");
-
-  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
-    method: "POST",
-    body: JSON.stringify({action:"getSalesAnalytics", shop_id:shop_id})
-  })
-  .then(res => res.json())
-  .then(data => {
-    const ctx = document.getElementById("salesAnalyticsChart").getContext("2d");
-    new Chart(ctx, {
-      type: "bar",
-      data: {
+  postJson({action: "getSalesAnalytics", shop_id: shop_id})
+    .then(data => {
+      const ctx = document.getElementById("salesAnalyticsChart").getContext("2d");
+      const chartData = {
         labels: ["Today", "This Week", "This Month"],
         datasets: [{
           label: "Revenue",
-          data: [data.todayRevenue, data.weekRevenue, data.monthRevenue],
+          data: [data.todayRevenue || 0, data.weekRevenue || 0, data.monthRevenue || 0],
           backgroundColor: ["#3498db", "#2ecc71", "#9b59b6"]
         }]
-      }
+      };
+
+      if (salesChart) salesChart.destroy();
+      salesChart = new Chart(ctx, { type: "bar", data: chartData, options: { responsive: true } });
+    })
+    .catch(err => {
+      console.error('getSalesAnalytics error', err);
+      const ctx = document.getElementById("salesAnalyticsChart").getContext("2d");
+      if (salesChart) salesChart.destroy();
+      salesChart = new Chart(ctx, { type: "bar", data: { labels: ["No data"], datasets: [{ label: "Revenue", data: [0], backgroundColor: ["#ccc"] }] } });
     });
-  });
 }
 
 // Initial load

@@ -142,41 +142,68 @@ body {
   </div>
 
   <script>
-    // Load products with filters
-function loadProducts() {
-  const shop_id = localStorage.getItem("shop_id");
-  const query = document.getElementById("searchQuery").value;
+    // Apply filters to product array locally
+function renderProducts(products) {
+  const query = document.getElementById("searchQuery").value.trim().toLowerCase();
   const category = document.getElementById("categoryFilter").value;
   const lowStock = document.getElementById("lowStockFilter").checked;
 
+  const filtered = (products || []).filter(p => {
+    const nameMatch = !query || (p.name || "").toString().toLowerCase().includes(query);
+    const categoryMatch = !category || (p.category || "") === category;
+    const lowStockMatch = !lowStock || (Number(p.stock) <= Number(p.min_stock));
+    return nameMatch && categoryMatch && lowStockMatch;
+  });
+
+  const tbody = document.querySelector("#productsTable tbody");
+  tbody.innerHTML = "";
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6">No products found</td></tr>';
+    return;
+  }
+
+  filtered.forEach(p => {
+    const row = `<tr>
+      <td>${p.name || ''}</td>
+      <td>${p.category || ''}</td>
+      <td>${p.stock || 0}</td>
+      <td>₹${p.price || 0}</td>
+      <td>${p.min_stock || 0}</td>
+      <td>
+        <button onclick="editProduct('${p.id}')">Edit</button>
+        <button onclick="deleteProduct('${p.id}')">Delete</button>
+      </td>
+    </tr>`;
+    tbody.innerHTML += row;
+  });
+}
+
+function loadProducts() {
+  const shop_id = localStorage.getItem("shop_id");
+
   fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
     method: "POST",
+    headers: {
+      'Content-Type': 'application/json'
+    },
     body: JSON.stringify({
       action: "searchProducts",
-      shop_id: shop_id,
-      query: query,
-      category: category,
-      lowStock: lowStock
+      shop_id: shop_id
     })
   })
   .then(res => res.json())
   .then(data => {
-    const tbody = document.querySelector("#productsTable tbody");
-    tbody.innerHTML = "";
-    data.products.forEach(p => {
-      const row = `<tr>
-        <td>${p.name}</td>
-        <td>${p.category}</td>
-        <td>${p.stock}</td>
-        <td>₹${p.price}</td>
-        <td>${p.min_stock}</td>
-        <td>
-          <button onclick="editProduct('${p.id}')">Edit</button>
-          <button onclick="deleteProduct('${p.id}')">Delete</button>
-        </td>
-      </tr>`;
-      tbody.innerHTML += row;
-    });
+    if (!data || !Array.isArray(data.products)) {
+      console.error('Unexpected response:', data);
+      renderProducts([]);
+      return;
+    }
+    renderProducts(data.products);
+  })
+  .catch(err => {
+    console.error('Failed fetching products:', err);
+    renderProducts([]);
   });
 }
 
@@ -202,7 +229,13 @@ document.getElementById("addProductForm").addEventListener("submit", e => {
   .then(res => res.json())
   .then(resp => {
     alert(resp.message || "Product added!");
-    loadProducts();
+    // Delay refresh slightly to avoid App Script latency and allow sheet write to settle
+    setTimeout(loadProducts, 700);
+    document.getElementById("addProductForm").reset();
+  })
+  .catch(err => {
+    console.error('Add product error', err);
+    alert('Could not add product. Please try again.');
   });
 });
 
@@ -252,8 +285,214 @@ function deleteProduct(id) {
   });
 }
 
+// Keep last loaded products for filtering
+let productsCache = [];
+
+function renderProducts(products) {
+  const query = document.getElementById("searchQuery").value.trim().toLowerCase();
+  const category = document.getElementById("categoryFilter").value;
+  const lowStock = document.getElementById("lowStockFilter").checked;
+
+  const filtered = (products || []).filter(p => {
+    const name = (p.name || "").toString().toLowerCase();
+    const categoryName = (p.category || "").toString();
+    const stock = Number(p.stock || 0);
+    const minStock = Number(p.min_stock || 0);
+
+    const nameMatch = !query || name.includes(query);
+    const categoryMatch = !category || categoryName === category;
+    const lowStockMatch = !lowStock || stock <= minStock;
+
+    return nameMatch && categoryMatch && lowStockMatch;
+  });
+
+  const tbody = document.querySelector("#productsTable tbody");
+  tbody.innerHTML = "";
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6">No products found</td></tr>';
+    return;
+  }
+
+  filtered.forEach(p => {
+    const row = `<tr>
+      <td>${p.name || ''}</td>
+      <td>${p.category || ''}</td>
+      <td>${p.stock || 0}</td>
+      <td>₹${p.price || 0}</td>
+      <td>${p.min_stock || 0}</td>
+      <td>
+        <button onclick="editProduct('${p.id}')">Edit</button>
+        <button onclick="deleteProduct('${p.id}')">Delete</button>
+      </td>
+    </tr>`;
+    tbody.innerHTML += row;
+  });
+}
+
+function loadProducts() {
+  const shop_id = localStorage.getItem("shop_id");
+  if (!shop_id) {
+    alert('shop_id missing in localStorage.');
+    return;
+  }
+
+  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+    method: "POST",
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      action: "getProducts",
+      shop_id: shop_id
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    productsCache = Array.isArray(data.products) ? data.products : (Array.isArray(data) ? data : []);
+    renderProducts(productsCache);
+  })
+  .catch(err => {
+    console.error('Failed fetching products:', err);
+    productsCache = [];
+    renderProducts(productsCache);
+  });
+}
+
+function applyFilters() {
+  renderProducts(productsCache);
+}
+
+const searchQuery = document.getElementById("searchQuery");
+const categoryFilter = document.getElementById("categoryFilter");
+const lowStockFilter = document.getElementById("lowStockFilter");
+
+searchQuery.addEventListener('input', applyFilters);
+categoryFilter.addEventListener('change', applyFilters);
+lowStockFilter.addEventListener('change', applyFilters);
+
+// Add product
+const addProductForm = document.getElementById("addProductForm");
+addProductForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const shop_id = localStorage.getItem("shop_id");
+
+  const data = {
+    action: "addProduct",
+    shop_id: shop_id,
+    name: document.getElementById("name").value,
+    category: document.getElementById("category").value,
+    stock: Number(document.getElementById("stock").value),
+    price: Number(document.getElementById("price").value),
+    min_stock: Number(document.getElementById("min_stock").value)
+  };
+
+  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+    method: "POST",
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(data)
+  })
+  .then(res => res.json())
+  .then(resp => {
+    alert(resp.message || "Product added!");
+    addProductForm.reset();
+    setTimeout(loadProducts, 700);
+    updateDashboardWidget();
+  })
+  .catch(err => {
+    console.error('Add product error', err);
+    alert('Could not add product. Please try again.');
+  });
+});
+
+// Edit product
+function editProduct(id) {
+  const newName = prompt("Enter new name:");
+  if (!newName) return;
+
+  const product = productsCache.find(p => p.id === id);
+  if (!product) {
+    alert('Product not found.');
+    return;
+  }
+
+  const shop_id = localStorage.getItem("shop_id");
+
+  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+    method: "POST",
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      action: "updateProduct",
+      shop_id: shop_id,
+      id: id,
+      name: newName,
+      category: product.category || "",
+      stock: Number(product.stock || 0),
+      price: Number(product.price || 0),
+      min_stock: Number(product.min_stock || 0)
+    })
+  })
+  .then(res => res.json())
+  .then(resp => {
+    alert(resp.message || 'Product updated');
+    setTimeout(loadProducts, 700);
+    updateDashboardWidget();
+  })
+  .catch(err => {
+    console.error('Update product error', err);
+    alert('Could not update product. Please try again.');
+  });
+}
+
+// Delete product
+function deleteProduct(id) {
+  const shop_id = localStorage.getItem("shop_id");
+  if (!confirm("Delete this product?")) return;
+
+  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
+    method: "POST",
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      action: "deleteProduct",
+      shop_id: shop_id,
+      id: id
+    })
+  })
+  .then(res => res.json())
+  .then(resp => {
+    alert(resp.message || 'Product deleted');
+    setTimeout(loadProducts, 700);
+    updateDashboardWidget();
+  })
+  .catch(err => {
+    console.error('Delete product error', err);
+    alert('Could not delete product. Please try again.');
+  });
+}
+
+function updateDashboardWidget() {
+  const total = productsCache.length;
+  const low = productsCache.filter(p => Number(p.stock || 0) <= Number(p.min_stock || 0)).length;
+
+  if (document.getElementById('totalProducts')) {
+    document.getElementById('totalProducts').innerText = 'Total Products: ' + total;
+  }
+  if (document.getElementById('lowStock')) {
+    document.getElementById('lowStock').innerText = 'Low Stock Items: ' + low;
+  }
+}
+
 // Initial load
-document.addEventListener("DOMContentLoaded", loadProducts);
+window.addEventListener("DOMContentLoaded", () => {
+  loadProducts();
+  updateDashboardWidget();
+});
 
   </script>
 </body>
