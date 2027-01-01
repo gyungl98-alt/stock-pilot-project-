@@ -7,25 +7,25 @@
 </head>
 <body>
 <div class="app-shell">
-  <aside class="sidebar"><a class="brand" href="dashboard.html"><span class="brand-mark">SP</span><span class="brand-name">StockPilot</span></a><p class="workspace-label">Workspace</p><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="inventory.html">Inventory</a><a class="active" href="sales.html">Sales</a><a href="subscription.html">Subscription</a><a href="settings.html">Settings</a></nav><div class="sidebar-footer"><div class="user-chip"><div class="avatar">SP</div><div><strong data-shop-name>Store</strong><span>Administrator</span></div><button class="logout" title="Sign out">↗</button></div></div></aside>
+  <aside class="sidebar"><a class="brand" href="dashboard.html"><span class="brand-mark">SP</span><span class="brand-name">StockPilot</span></a><p class="workspace-label" data-i18n="workspace">Workspace</p><nav class="nav"><a href="dashboard.html" data-i18n="dashboard">Dashboard</a><a href="inventory.html" data-i18n="inventory">Inventory</a><a class="active" href="sales.html" data-i18n="sales">Sales</a><a href="subscription.html" data-i18n="subscription">Subscription</a><a href="settings.html" data-i18n="settings">Settings</a></nav><div class="sidebar-footer"><div class="user-chip"><div class="avatar">SP</div><div><strong data-shop-name>Store</strong><span data-i18n="administrator">Administrator</span></div><button class="logout" data-i18n-title="signOut" title="Sign out">↗</button></div></div></aside>
   <main class="main">
-    <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu">☰</button><h1>Sales</h1></div><div class="topbar-actions"><button class="icon-button">⌕</button></div></header>
+    <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu">☰</button><h1 data-i18n="sales">Sales</h1></div><div class="topbar-actions"><button class="icon-button">⌕</button></div></header>
     <div class="content">
-      <div class="page-heading"><div><h2>Sales management</h2><p>Record transactions and review sales history.</p></div><button class="button" id="openSaleModal">+ Record sale</button></div>
+      <div class="page-heading"><div><h2 data-i18n="salesManagement">Sales management</h2><p data-i18n="recordTransactions">Record transactions and review sales history.</p></div><button class="button" id="openSaleModal" data-i18n="recordSale">+ Record sale</button></div>
       <section class="kpi-grid">
-        <article class="kpi"><div class="kpi-head"><span>Today's revenue</span><span class="kpi-icon">TD</span></div><div class="kpi-value" id="todayRevenue">₹0</div></article>
-        <article class="kpi"><div class="kpi-head"><span>Weekly revenue</span><span class="kpi-icon">WK</span></div><div class="kpi-value" id="weekRevenue">₹0</div></article>
-        <article class="kpi"><div class="kpi-head"><span>Monthly revenue</span><span class="kpi-icon">MO</span></div><div class="kpi-value" id="monthRevenue">₹0</div></article>
-        <article class="kpi"><div class="kpi-head"><span>Transactions</span><span class="kpi-icon">TX</span></div><div class="kpi-value" id="transactionCount">0</div></article>
+        <article class="kpi"><div class="kpi-head"><span data-i18n="todaysRevenue">Today's revenue</span><span class="kpi-icon">TD</span></div><div class="kpi-value" id="todayRevenue">₹0</div></article>
+        <article class="kpi"><div class="kpi-head"><span data-i18n="weeklyRevenue">Weekly revenue</span><span class="kpi-icon">WK</span></div><div class="kpi-value" id="weekRevenue">₹0</div></article>
+        <article class="kpi"><div class="kpi-head"><span data-i18n="monthlyRevenue">Monthly revenue</span><span class="kpi-icon">MO</span></div><div class="kpi-value" id="monthRevenue">₹0</div></article>
+        <article class="kpi"><div class="kpi-head"><span data-i18n="transactions">Transactions</span><span class="kpi-icon">TX</span></div><div class="kpi-value" id="transactionCount">0</div></article>
       </section>
       <section class="grid-2">
-        <article class="card"><div class="card-header sales-tools"><h3>Sales history</h3><div class="sales-filters"><input class="field" id="salesSearch" placeholder="Search sales"><input class="field" id="salesFrom" type="date" aria-label="Sales from date"><input class="field" id="salesTo" type="date" aria-label="Sales to date"><button class="button secondary" id="exportSales">Export CSV</button></div></div><div class="table-wrap"><table><thead><tr><th>Sale</th><th>Product</th><th>Quantity</th><th>Amount</th><th>Date</th></tr></thead><tbody id="salesBody"></tbody></table></div></article>
-        <article class="card"><div class="card-header"><h3>Revenue overview</h3></div><div class="card-body"><div class="chart-wrap"><canvas id="salesChart"></canvas></div></div></article>
+        <article class="card"><div class="card-header sales-tools"><h3 data-i18n="salesHistory">Sales history</h3><div class="sales-filters"><input class="field" id="salesSearch" placeholder="Search sales" data-i18n-placeholder="searchSales"><input class="field" id="salesFrom" type="date" aria-label="Sales from date"><input class="field" id="salesTo" type="date" aria-label="Sales to date"><button class="button secondary" id="exportSales" data-i18n="exportCsv">Export CSV</button></div></div><div class="table-wrap"><table><thead><tr><th data-i18n="saleId">Sale</th><th data-i18n="product">Product</th><th data-i18n="quantity">Quantity</th><th data-i18n="amount">Amount</th><th data-i18n="date">Date</th></tr></thead><tbody id="salesBody"></tbody></table></div></article>
+        <article class="card"><div class="card-header"><h3 data-i18n="revenueOverview">Revenue overview</h3></div><div class="card-body"><div class="chart-wrap"><canvas id="salesChart"></canvas></div></div></article>
       </section>
     </div>
   </main>
 </div>
-<div class="modal-backdrop" id="saleModal"><div class="modal"><div class="modal-header"><h3>Record sale</h3><button class="close-button" id="closeSaleModal">×</button></div><div class="modal-body"><form id="saleForm"><div class="form-grid"><div class="form-group"><label for="productId">Product ID or name</label><input class="field" id="productId" required></div><div class="form-group"><label for="saleQuantity">Quantity</label><input class="field" id="saleQuantity" type="number" min="1" required></div><div class="form-group"><label for="salePrice">Unit price</label><input class="field" id="salePrice" type="number" min="0" step="0.01" required></div></div><div class="form-actions"><button type="button" class="button secondary" id="cancelSaleModal">Cancel</button><button class="button" type="submit">Record sale</button></div></form></div></div></div>
+<div class="modal-backdrop" id="saleModal"><div class="modal"><div class="modal-header"><h3 data-i18n="recordSale">Record sale</h3><button class="close-button" id="closeSaleModal" data-i18n-title="close" title="Close">×</button></div><div class="modal-body"><form id="saleForm"><div class="form-grid"><div class="form-group"><label for="productId" data-i18n="productIdOrName">Product ID or name</label><input class="field" id="productId" required></div><div class="form-group"><label for="saleQuantity" data-i18n="saleQuantity">Quantity</label><input class="field" id="saleQuantity" type="number" min="1" required></div><div class="form-group"><label for="salePrice" data-i18n="salePrice">Unit price</label><input class="field" id="salePrice" type="number" min="0" step="0.01" required></div></div><div class="form-actions"><button type="button" class="button secondary" id="cancelSaleModal" data-i18n="cancel">Cancel</button><button class="button" type="submit" data-i18n="recordSale">Record sale</button></div></form></div></div></div>
 <script src="app.js"></script>
 <script>
 const SP=window.StockPilot;
@@ -43,7 +43,7 @@ function renderSales(){
     const day=Number.isNaN(date.getTime())?"":[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
     return (!query||haystack.includes(query))&&(!from||day>=from)&&(!to||day<=to);
   });
-  document.getElementById("salesBody").innerHTML=filteredSales.length?filteredSales.map(s=>`<tr><td><strong>${SP.escapeHtml(s.id||"—")}</strong></td><td>${SP.escapeHtml(s.product_id||"—")}</td><td>${Number(s.quantity||0)}</td><td>${SP.formatCurrency(s.amount)}</td><td>${SP.formatDate(s.date)}</td></tr>`).join(""):'<tr><td colspan="5"><div class="empty">No sales match these filters.</div></td></tr>';
+  document.getElementById("salesBody").innerHTML=filteredSales.length?filteredSales.map(s=>`<tr><td><strong>${SP.escapeHtml(s.id||"—")}</strong></td><td>${SP.escapeHtml(s.product_id||"—")}</td><td>${Number(s.quantity||0)}</td><td>${SP.formatCurrency(s.amount)}</td><td>${SP.formatDate(s.date)}</td></tr>`).join(""):`<tr><td colspan="5"><div class="empty">${SP.t("noSales")}</div></td></tr>`;
 }
 async function loadSales(){
   SP.requireSession();
@@ -54,7 +54,7 @@ async function loadSales(){
   document.getElementById("monthRevenue").textContent=SP.formatCurrency(analytics.monthRevenue);
   document.getElementById("transactionCount").textContent=sales.length;
   renderSales();
-  if(window.Chart){if(salesChart)salesChart.destroy();salesChart=new Chart(document.getElementById("salesChart"),{type:"bar",data:{labels:["Today","Week","Month"],datasets:[{label:"Revenue",data:[analytics.todayRevenue||0,analytics.weekRevenue||0,analytics.monthRevenue||0],backgroundColor:["#60a5fa","#2563eb","#1e40af"],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:"#edf2f7"}}}}});}
+  if(window.Chart){if(salesChart)salesChart.destroy();salesChart=new Chart(document.getElementById("salesChart"),{type:"bar",data:{labels:[SP.t("today"),SP.t("week"),SP.t("month")],datasets:[{label:"Revenue",data:[analytics.todayRevenue||0,analytics.weekRevenue||0,analytics.monthRevenue||0],backgroundColor:["#60a5fa","#2563eb","#1e40af"],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:"#edf2f7"}}}}});}
 }
 function openModal(){document.getElementById("saleModal").classList.add("open");}function closeModal(){document.getElementById("saleModal").classList.remove("open");}
 document.getElementById("openSaleModal").onclick=openModal;document.getElementById("closeSaleModal").onclick=closeModal;document.getElementById("cancelSaleModal").onclick=closeModal;
@@ -67,6 +67,7 @@ document.getElementById("exportSales").addEventListener("click",()=>{
 });
 document.getElementById("saleForm").onsubmit=async event=>{event.preventDefault();const productId=document.getElementById("productId").value.trim(),quantity=Number(document.getElementById("saleQuantity").value),price=Number(document.getElementById("salePrice").value);try{await SP.post("recordSale",{product_id:productId,quantity,price,amount:quantity*price});closeModal();SP.toast("Sale recorded successfully.");loadSales();}catch(error){SP.toast("Could not record the sale.","error");}};
 window.addEventListener("DOMContentLoaded",loadSales);
+document.addEventListener("stockpilot:languagechange",()=>{renderSales();if(salesChart){salesChart.data.labels=[SP.t("today"),SP.t("week"),SP.t("month")];salesChart.update();}});
 </script>
 </body>
 </html>

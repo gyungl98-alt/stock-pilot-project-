@@ -6,17 +6,17 @@
 </head>
 <body>
 <div class="app-shell">
-  <aside class="sidebar"><a class="brand" href="dashboard.html"><span class="brand-mark">SP</span><span class="brand-name">StockPilot</span></a><p class="workspace-label">Workspace</p><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="inventory.html">Inventory</a><a href="sales.html">Sales</a><a class="active" href="subscription.html">Subscription</a><a href="settings.html">Settings</a></nav><div class="sidebar-footer"><div class="user-chip"><div class="avatar">SP</div><div><strong data-shop-name>Store</strong><span>Administrator</span></div><button class="logout" title="Sign out">↗</button></div></div></aside>
+  <aside class="sidebar"><a class="brand" href="dashboard.html"><span class="brand-mark">SP</span><span class="brand-name">StockPilot</span></a><p class="workspace-label" data-i18n="workspace">Workspace</p><nav class="nav"><a href="dashboard.html" data-i18n="dashboard">Dashboard</a><a href="inventory.html" data-i18n="inventory">Inventory</a><a href="sales.html" data-i18n="sales">Sales</a><a class="active" href="subscription.html" data-i18n="subscription">Subscription</a><a href="settings.html" data-i18n="settings">Settings</a></nav><div class="sidebar-footer"><div class="user-chip"><div class="avatar">SP</div><div><strong data-shop-name>Store</strong><span data-i18n="administrator">Administrator</span></div><button class="logout" data-i18n-title="signOut" title="Sign out">↗</button></div></div></aside>
   <main class="main">
-    <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu">☰</button><h1>Subscription</h1></div></header>
+    <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu">☰</button><h1 data-i18n="subscription">Subscription</h1></div></header>
     <div class="content">
-      <div class="page-heading"><div><h2>Plans and billing</h2><p id="currentPlan">Manage your StockPilot subscription.</p></div></div>
+      <div class="page-heading"><div><h2 data-i18n="plansBilling">Plans and billing</h2><p id="currentPlan">Manage your StockPilot subscription.</p></div></div>
       <section class="plan-grid">
-        <article class="plan"><h3>Starter</h3><div class="plan-price">₹499 <span>/ 2 months</span></div><ul><li>Up to 500 products</li><li>Sales management</li><li>Email support</li></ul><button class="button secondary" onclick="selectPlan('Starter')">Choose Starter</button></article>
-        <article class="plan featured"><h3>Growth</h3><div class="plan-price">₹699 <span>/ 6 months</span></div><ul><li>Up to 2,500 products</li><li>Advanced analytics</li><li>Telegram alerts</li></ul><button class="button" onclick="selectPlan('Growth')">Choose Growth</button></article>
-        <article class="plan"><h3>Pro</h3><div class="plan-price">₹999 <span>/ 12 months</span></div><ul><li>Unlimited products</li><li>Priority support</li><li>All integrations</li></ul><button class="button secondary" onclick="selectPlan('Pro')">Choose Pro</button></article>
+        <article class="plan"><h3 data-i18n="starterPlan">Starter</h3><div class="plan-price">₹499 <span data-i18n="twoMonths">/ 2 months</span></div><ul><li data-i18n="upTo500">Up to 500 products</li><li data-i18n="salesManagementFeature">Sales management</li><li data-i18n="emailSupport">Email support</li></ul><button class="button secondary" onclick="selectPlan('Starter')" data-i18n="chooseStarter">Choose Starter</button></article>
+        <article class="plan featured"><h3 data-i18n="growthPlan">Growth</h3><div class="plan-price">₹699 <span data-i18n="sixMonths">/ 6 months</span></div><ul><li data-i18n="upTo2500">Up to 2,500 products</li><li data-i18n="advancedAnalytics">Advanced analytics</li><li data-i18n="telegramAlerts">Telegram alerts</li></ul><button class="button" onclick="selectPlan('Growth')" data-i18n="chooseGrowth">Choose Growth</button></article>
+        <article class="plan"><h3 data-i18n="proPlan">Pro</h3><div class="plan-price">₹999 <span data-i18n="twelveMonths">/ 12 months</span></div><ul><li data-i18n="unlimitedProducts">Unlimited products</li><li data-i18n="prioritySupport">Priority support</li><li data-i18n="allIntegrations">All integrations</li></ul><button class="button secondary" onclick="selectPlan('Pro')" data-i18n="choosePro">Choose Pro</button></article>
       </section>
-      <section class="card" id="paymentSection" style="display:none;margin-top:18px"><div class="card-header"><h3>Complete payment</h3></div><div class="card-body"><div id="paymentDetails"></div><div id="paymentStatus" role="status" style="margin-top:12px;color:var(--muted);font-size:13px"></div><div class="form-grid" style="margin-top:14px"><div class="form-group"><label for="transactionId">UPI transaction ID</label><input class="field" id="transactionId" minlength="6" maxlength="100" autocomplete="off" placeholder="Enter transaction reference" required></div></div><div class="form-actions"><button class="button" id="submitPayment" disabled>Submit for verification</button></div></div></section>
+      <section class="card" id="paymentSection" style="display:none;margin-top:18px"><div class="card-header"><h3 data-i18n="completePayment">Complete payment</h3></div><div class="card-body"><div id="paymentDetails"></div><div id="paymentStatus" role="status" style="margin-top:12px;color:var(--muted);font-size:13px"></div><div class="form-grid" style="margin-top:14px"><div class="form-group"><label for="transactionId" data-i18n="paymentReference">UPI transaction ID</label><input class="field" id="transactionId" minlength="6" maxlength="100" autocomplete="off" placeholder="Enter transaction reference" data-i18n-placeholder="paymentReference" required></div></div><div class="form-actions"><button class="button" id="submitPayment" disabled data-i18n="submitForVerification">Submit for verification</button></div></div></section>
     </div>
   </main>
 </div>
@@ -37,7 +37,7 @@ async function loadSubscription(){
   SP.requireSession();
   try{
     const data=await SP.post("checkSubscription");
-    document.getElementById("currentPlan").textContent=data.status==="active"?`Current plan: ${data.plan} · Expires ${SP.formatDate(data.expiry)}`:"No active subscription. Choose a plan to continue.";
+    document.getElementById("currentPlan").textContent=data.status==="active"?`${SP.t("currentPlan")}: ${data.plan} · ${SP.t("expires")} ${SP.formatDate(data.expiry)}`:SP.t("noActiveSubscription");
   }catch(error){document.getElementById("currentPlan").textContent="Unable to verify your current plan.";}
 }
 async function selectPlan(plan){
@@ -46,7 +46,7 @@ async function selectPlan(plan){
   const status=document.getElementById("paymentStatus");
   const submit=document.getElementById("submitPayment");
   section.style.display="block";
-  details.textContent=`${plan} plan · Loading price from billing service…`;
+  details.textContent=`${plan} plan · ${SP.t("loadingPrice")}`;
   status.textContent="";
   submit.disabled=true;
   selectedPayment=null;
@@ -54,22 +54,22 @@ async function selectPlan(plan){
     const data=await SP.post("createPaymentLink",{plan});
     const amount=Number(data.amount);
     const link=paymentLink(data.link||data.payment_url);
-    if(!Number.isFinite(amount)||amount<=0||!link)throw new Error("Billing service returned an invalid amount or payment link.");
+    if(!Number.isFinite(amount)||amount<=0||!link)throw new Error(SP.t("invalidPaymentResponse"));
     selectedPayment={plan,amount,paymentId:data.payment_id||data.order_id||""};
     details.replaceChildren();
     const price=document.createElement("strong");
-    price.textContent=`${plan} plan · ${SP.formatCurrency(amount)} `;
+    price.textContent=`${SP.t(`${plan.toLowerCase()}Plan`)} · ${SP.formatCurrency(amount)} `;
     const anchor=document.createElement("a");
     anchor.href=link;
     anchor.target="_blank";
     anchor.rel="noopener noreferrer";
-    anchor.textContent="Open payment link";
+    anchor.textContent=SP.t("openPaymentLink");
     details.append(price,anchor);
-    status.textContent="After payment, submit the transaction reference. Subscription access remains pending until the server confirms payment.";
+    status.textContent=SP.t("paymentServicePending");
     submit.disabled=false;
   }catch(error){
     details.textContent=`${plan} plan · Display price ${SP.formatCurrency(planDisplayPrices[plan])}`;
-    status.textContent="Could not verify the payment link with the billing service. Try again later; no payment was initiated.";
+    status.textContent=SP.t("paymentLinkFailed");
     SP.toast("Payment service did not return a valid payment link.","error");
   }
 }
@@ -81,9 +81,9 @@ document.getElementById("submitPayment").addEventListener("click",async()=>{
   try{
     const response=await SP.post("verifyPayment",{transaction_id:transactionId,plan:selectedPayment.plan,amount:selectedPayment.amount,payment_id:selectedPayment.paymentId});
     if(response.status!=="success")throw new Error(response.message||"Payment was not accepted for review.");
-    document.getElementById("paymentStatus").textContent=response.verified===true?"Payment verified. Refreshing subscription…":"Reference submitted. Waiting for payment verification.";
+    document.getElementById("paymentStatus").textContent=response.verified===true?SP.t("paymentVerified"):SP.t("transactionPending");
     document.getElementById("transactionId").value="";
-    SP.toast(response.verified===true?"Payment verified.":"Payment reference submitted for verification.");
+    SP.toast(response.verified===true?SP.t("paymentVerified"):SP.t("paymentSubmitted"));
     if(response.verified===true)loadSubscription();
   }catch(error){
     SP.toast(error.message||"Could not submit the payment reference.","error");

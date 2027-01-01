@@ -14,20 +14,20 @@
       <span class="brand-name">StockPilot</span>
     </a>
     <nav class="landing-nav">
-      <a href="#features">Features</a>
-      <a href="login.html">Sign in</a>
-      <a class="button" href="signup.html">Start free</a>
+      <a href="#features" data-i18n="features">Features</a>
+      <a href="login.html" data-i18n="signIn">Sign in</a>
+      <a class="button" href="signup.html" data-i18n="startFree">Start free</a>
     </nav>
   </header>
 
   <main>
     <section class="hero">
       <div class="hero-copy">
-        <h1>Inventory operations, <span>under control.</span></h1>
-        <p>StockPilot gives every shop a clear view of products, sales, revenue, and low-stock risks—without spreadsheets or operational guesswork.</p>
+        <h1><span data-i18n="heroHeadline">Inventory operations,</span> <span data-i18n="heroAccent">under control.</span></h1>
+        <p data-i18n="heroDescription">StockPilot gives every shop a clear view of products, sales, revenue, and low-stock risks—without spreadsheets or operational guesswork.</p>
         <div class="hero-actions">
-          <a class="button" href="signup.html">Create your workspace</a>
-          <a class="button secondary" href="dashboard.html" onclick="localStorage.setItem('shop_id','demo-store');localStorage.setItem('shop_name','Demo Retail Store')">View demo dashboard</a>
+          <a class="button" href="signup.html" data-i18n="createYourWorkspace">Create your workspace</a>
+          <a class="button secondary" href="dashboard.html" data-i18n="demoDashboard" onclick="localStorage.setItem('shop_id','demo-store');localStorage.setItem('shop_name','Demo Retail Store')">View demo dashboard</a>
         </div>
       </div>
       <div class="hero-preview" aria-hidden="true">
@@ -45,21 +45,22 @@
       <div class="feature-grid">
         <article class="feature">
           <div class="kpi-icon">01</div>
-          <h3>Real-time inventory</h3>
-          <p>Track quantities, minimum stock thresholds, categories, pricing, and product health from one workspace.</p>
+          <h3 data-i18n="realtimeInventory">Real-time inventory</h3>
+          <p data-i18n="inventoryFeature">Track quantities, minimum stock thresholds, categories, pricing, and product health from one workspace.</p>
         </article>
         <article class="feature">
           <div class="kpi-icon">02</div>
-          <h3>Sales intelligence</h3>
-          <p>Record transactions and monitor daily, weekly, and monthly performance with visual analytics.</p>
+          <h3 data-i18n="salesIntelligence">Sales intelligence</h3>
+          <p data-i18n="salesFeature">Record transactions and monitor daily, weekly, and monthly performance with visual analytics.</p>
         </article>
         <article class="feature">
           <div class="kpi-icon">03</div>
-          <h3>Built for operators</h3>
-          <p>Fast workflows, clear alerts, subscription controls, and a responsive interface for every device.</p>
+          <h3 data-i18n="builtForOperators">Built for operators</h3>
+          <p data-i18n="operatorFeature">Fast workflows, clear alerts, subscription controls, and a responsive interface for every device.</p>
         </article>
       </div>
     </section>
   </main>
+  <script src="app.js"></script>
 </body>
 </html>

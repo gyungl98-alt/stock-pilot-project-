@@ -60,7 +60,9 @@ a { color: inherit; }
 .mobile-menu { display:none; }
 .theme-toggle { min-height:38px; padding:0 12px; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--ink); font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
 .theme-toggle:hover { border-color:#93b4fa; }
-.theme-toggle-floating { position:fixed; top:16px; right:18px; z-index:40; box-shadow:var(--shadow); }
+.language-toggle { min-height:38px; padding:0 8px; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--ink); font-size:12px; font-weight:700; cursor:pointer; }
+.global-controls { position:fixed; top:16px; right:18px; z-index:40; display:flex; gap:7px; align-items:center; }
+.global-controls .theme-toggle { box-shadow:var(--shadow); }
 .content { max-width:1440px; margin:0 auto; padding:28px 34px 44px; }
 
 .page-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:22px; }
@@ -148,7 +150,7 @@ tbody tr:hover { background:#f8fafc; }
 .landing-nav a { padding:9px 12px; text-decoration:none; color:#475569; font-size:14px; font-weight:650; }
 .hero { min-height:560px; display:grid; grid-template-columns:1fr 1fr; align-items:center; max-width:1180px; margin:auto; padding:58px 24px 72px; }
 .hero-copy h1 { max-width:650px; margin:0; font-size:64px; line-height:1.03; letter-spacing:-3.4px; }
-.hero-copy h1 span { color:var(--blue); }
+.hero-copy h1 span[data-i18n="heroAccent"] { color:var(--blue); }
 .hero-copy p { max-width:560px; margin:22px 0 28px; color:var(--muted); font-size:18px; line-height:1.7; }
 .hero-actions { display:flex; gap:10px; }
 .hero-actions .button { height:48px; padding-inline:20px; }
@@ -233,6 +235,7 @@ body.dark-mode .button.secondary,
 body.dark-mode .button.danger,
 body.dark-mode .icon-action,
 body.dark-mode .theme-toggle { background:#111b2b; color:var(--ink); border-color:var(--line); }
+body.dark-mode .language-toggle { background:#111b2b; color:var(--ink); border-color:var(--line); }
 body.dark-mode th { color:#aab8ca; background:#172235; border-color:var(--line); }
 body.dark-mode td { border-color:#1d2b3f; }
 body.dark-mode tbody tr:hover { background:#172235; }
