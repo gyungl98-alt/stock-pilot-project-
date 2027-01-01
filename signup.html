@@ -51,6 +51,7 @@
       if (data.status === "success" && data.shop_id) {
         localStorage.setItem("shop_id", data.shop_id);
         localStorage.setItem("shop_name", document.getElementById("shop_name").value.trim());
+        localStorage.setItem("user_email", document.getElementById("email").value.trim());
         location.href = "dashboard.html";
       } else {
         window.StockPilot.toast(data.message || "Could not create this workspace.", "error");

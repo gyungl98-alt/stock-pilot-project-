@@ -15,16 +15,21 @@
   <main class="main">
     <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu">☰</button><h1 data-i18n="inventory">Inventory</h1></div><div class="topbar-actions"><button class="icon-button">⌕</button></div></header>
     <div class="content">
-      <div class="page-heading"><div><h2 data-i18n="productCatalog">Product catalog</h2><p data-i18n="manageProducts">Manage stock levels and product details.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="button secondary" id="exportInventory" data-i18n="exportCsv">Export CSV</button><button class="button" id="openProductModal" data-i18n="addProduct">+ Add product</button></div></div>
+      <div class="page-heading"><div><h2 data-i18n="productCatalog">Product catalog</h2><p data-i18n="manageProducts">Manage stock levels and product details.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="button secondary" id="importInventory" data-i18n="importCsv">Import CSV</button><button class="button secondary" id="downloadTemplate" data-i18n="downloadTemplate">CSV template</button><input id="inventoryFile" type="file" accept=".csv,text/csv" hidden><button class="button secondary" id="exportInventory" data-i18n="exportCsv">Export CSV</button><button class="button" id="openProductModal" data-i18n="addProduct">+ Add product</button></div></div>
+      <p id="importStatus" role="status" style="min-height:0;margin:0 0 12px;color:var(--muted);font-size:13px"></p>
       <section class="card">
         <div class="card-header"><div class="toolbar" style="width:100%;margin:0"><div class="filters"><input class="field search-field" id="searchQuery" placeholder="Search products..." data-i18n-placeholder="search"><select class="field" id="categoryFilter" style="max-width:180px"><option value="" data-i18n="allCategories">All categories</option><option>Groceries</option><option>Electronics</option><option>Clothing</option><option>Food</option></select></div><label style="display:flex;align-items:center;gap:7px;color:#64748b;font-size:12px"><input type="checkbox" id="lowStockFilter"><span data-i18n="lowStockOnly">Low stock only</span></label></div></div>
         <div class="table-wrap"><table><thead><tr><th data-i18n="product">Product</th><th data-i18n="category">Category</th><th data-i18n="stockQuantity">Stock</th><th data-i18n="price">Price</th><th data-i18n="threshold">Threshold</th><th data-i18n="status">Status</th><th data-i18n="actions">Actions</th></tr></thead><tbody id="productsBody"></tbody></table></div>
+      </section>
+      <section class="card" style="margin-top:18px">
+        <div class="card-header"><div><h3 data-i18n="stockHistory">Stock adjustment history</h3><span data-i18n="localHistoryNote" style="display:block;margin-top:4px;color:var(--muted);font-size:11px">Saved on this browser only; not a server audit log.</span></div></div>
+        <div class="table-wrap"><table><thead><tr><th data-i18n="product">Product</th><th data-i18n="movementType">Movement</th><th data-i18n="change">Change</th><th data-i18n="reason">Reason</th><th data-i18n="actor">User</th><th data-i18n="time">Time</th></tr></thead><tbody id="movementBody"></tbody></table></div>
       </section>
     </div>
   </main>
 </div>
 <div class="modal-backdrop" id="productModal"><div class="modal"><div class="modal-header"><h3 id="productModalTitle" data-i18n="addProduct">Add product</h3><button class="close-button" id="closeProductModal" data-i18n-title="close" title="Close">×</button></div><div class="modal-body"><form id="productForm"><input type="hidden" id="productId"><div class="form-grid"><div class="form-group"><label for="productName" data-i18n="productName">Product name</label><input class="field" id="productName" required></div><div class="form-group"><label for="productCategory" data-i18n="category">Category</label><input class="field" id="productCategory" required></div><div class="form-group"><label for="productStock" data-i18n="stockQuantity">Stock quantity</label><input class="field" id="productStock" type="number" min="0" required></div><div class="form-group"><label for="productPrice" data-i18n="unitPrice">Unit price</label><input class="field" id="productPrice" type="number" min="0" step="0.01" required></div><div class="form-group"><label for="productMinStock" data-i18n="minimumThreshold">Minimum threshold</label><input class="field" id="productMinStock" type="number" min="0" required></div></div><div class="form-actions"><button type="button" class="button secondary" id="cancelProductModal" data-i18n="cancel">Cancel</button><button class="button" type="submit" id="saveProduct" data-i18n="saveProduct">Save product</button></div></form></div></div></div>
-<div class="modal-backdrop" id="stockModal"><div class="modal"><div class="modal-header"><h3 data-i18n="stockAdjustment">Stock adjustment</h3><button class="close-button" id="closeStockModal" data-i18n-title="close" title="Close">×</button></div><div class="modal-body"><form id="stockForm"><input type="hidden" id="adjustProductId"><div class="form-group"><label id="adjustProductLabel"></label></div><div class="form-grid"><div class="form-group"><label for="adjustType" data-i18n="adjustmentType">Adjustment type</label><select class="field" id="adjustType"><option value="add" data-i18n="addStock">Add stock</option><option value="remove" data-i18n="removeStock">Remove stock</option></select></div><div class="form-group"><label for="adjustQuantity" data-i18n="adjustmentQuantity">Quantity to adjust</label><input class="field" id="adjustQuantity" type="number" min="1" step="1" required></div></div><div class="form-actions"><button type="button" class="button secondary" id="cancelStockModal" data-i18n="cancel">Cancel</button><button class="button" type="submit" data-i18n="adjustStock">Adjust stock</button></div></form></div></div></div>
+<div class="modal-backdrop" id="stockModal"><div class="modal"><div class="modal-header"><h3 data-i18n="stockAdjustment">Stock adjustment</h3><button class="close-button" id="closeStockModal" data-i18n-title="close" title="Close">×</button></div><div class="modal-body"><form id="stockForm"><input type="hidden" id="adjustProductId"><div class="form-group"><label id="adjustProductLabel"></label></div><div class="form-grid"><div class="form-group"><label for="adjustType" data-i18n="adjustmentType">Adjustment type</label><select class="field" id="adjustType"><option value="add" data-i18n="addStock">Add stock</option><option value="remove" data-i18n="removeStock">Remove stock</option></select></div><div class="form-group"><label for="adjustQuantity" data-i18n="adjustmentQuantity">Quantity to adjust</label><input class="field" id="adjustQuantity" type="number" min="1" step="1" required></div><div class="form-group"><label for="adjustReason" data-i18n="reason">Reason</label><input class="field" id="adjustReason" minlength="3" maxlength="120" required></div></div><div class="form-actions"><button type="button" class="button secondary" id="cancelStockModal" data-i18n="cancel">Cancel</button><button class="button" type="submit" data-i18n="adjustStock">Adjust stock</button></div></form></div></div></div>
 <script src="app.js"></script>
 <script>
 const SP=window.StockPilot;
@@ -44,10 +49,24 @@ function render(){
   document.getElementById("productsBody").innerHTML=filtered.length?filtered.map(p=>{const [status,statusClass]=statusFor(p);const id=SP.escapeHtml(p.id||"");return `<tr><td><strong>${SP.escapeHtml(p.name)}</strong></td><td>${SP.escapeHtml(p.category||"—")}</td><td>${Number(p.stock||0)}</td><td>${SP.formatCurrency(p.price)}</td><td>${Number(p.min_stock||0)}</td><td><span class="status ${statusClass}">${status}</span></td><td><div class="actions"><button class="icon-action" title="${SP.t("adjustStock")}" aria-label="${SP.t("adjustStock")}" data-action="adjust" data-product-id="${id}">±</button><button class="icon-action" title="${SP.t("editProduct")}" aria-label="${SP.t("editProduct")}" data-action="edit" data-product-id="${id}">✎</button><button class="icon-action" title="${SP.t("delete")}" aria-label="${SP.t("delete")}" data-action="delete" data-product-id="${id}">⌫</button></div></td></tr>`}).join(""):`<tr><td colspan="7"><div class="empty">${SP.t("noProducts")}</div></td></tr>`;
 }
 async function loadProducts(){SP.requireSession();try{const data=await SP.post("getProducts");products=Array.isArray(data.products)?data.products:fallback}catch(error){console.warn(error);products=fallback;}render();}
+function movementStorageKey(){return `stockpilot-movements-${SP.shopId()||"preview"}`;}
+function readMovements(){
+  try{const value=JSON.parse(localStorage.getItem(movementStorageKey())||"[]");return Array.isArray(value)?value:[];}
+  catch(error){console.error("Could not read local stock history.",error);return [];}
+}
+function renderMovements(){
+  const rows=readMovements();
+  document.getElementById("movementBody").innerHTML=rows.length?rows.map(m=>`<tr><td>${SP.escapeHtml(m.productName)}</td><td>${SP.t(m.type==="add"?"addStock":"removeStock")}</td><td>${Number(m.before)} → ${Number(m.after)} (${m.type==="add"?"+":"−"}${Number(m.quantity)})</td><td>${SP.escapeHtml(m.reason)}</td><td>${SP.escapeHtml(m.actor||"—")}</td><td>${SP.formatDate(m.createdAt)} ${new Date(m.createdAt).toLocaleTimeString(document.documentElement.lang==="hi"?"hi-IN":"en-IN",{hour:"2-digit",minute:"2-digit"})}</td></tr>`).join(""):`<tr><td colspan="6"><div class="empty">${SP.t("noMovements")}</div></td></tr>`;
+}
+function saveMovement(movement){
+  const history=readMovements();
+  history.unshift(movement);
+  localStorage.setItem(movementStorageKey(),JSON.stringify(history.slice(0,200)));
+}
 function openModal(product){document.getElementById("productModal").classList.add("open");document.getElementById("productModalTitle").textContent=SP.t(product?"editProduct":"addProduct");document.getElementById("productId").value=product?.id||"";document.getElementById("productName").value=product?.name||"";document.getElementById("productCategory").value=product?.category||"";document.getElementById("productStock").value=product?.stock??"";document.getElementById("productPrice").value=product?.price??"";document.getElementById("productMinStock").value=product?.min_stock??"";}
 function closeModal(){document.getElementById("productModal").classList.remove("open");}
 window.editProduct=id=>openModal(products.find(p=>String(p.id)===String(id)));
-window.adjustStock=id=>{const product=products.find(p=>String(p.id)===String(id));if(!product)return;document.getElementById("adjustProductId").value=product.id;document.getElementById("adjustProductLabel").textContent=`${product.name} · ${SP.t("stockQuantity")}: ${Number(product.stock||0)}`;document.getElementById("adjustQuantity").value="";document.getElementById("adjustType").value="add";document.getElementById("stockModal").classList.add("open");};
+window.adjustStock=id=>{const product=products.find(p=>String(p.id)===String(id));if(!product)return;document.getElementById("adjustProductId").value=product.id;document.getElementById("adjustProductLabel").textContent=`${product.name} · ${SP.t("stockQuantity")}: ${Number(product.stock||0)}`;document.getElementById("adjustQuantity").value="";document.getElementById("adjustReason").value="";document.getElementById("adjustType").value="add";document.getElementById("stockModal").classList.add("open");};
 window.deleteProduct=async id=>{if(!confirm(SP.t("confirmDeleteProduct")))return;try{await SP.post("deleteProduct",{id});products=products.filter(p=>String(p.id)!==String(id));render();SP.toast(SP.t("productDeleted"));}catch(error){SP.toast("Could not delete the product.","error");}};
 document.getElementById("productsBody").addEventListener("click",event=>{const button=event.target.closest("[data-action]");if(!button)return;const {action,productId}=button.dataset;if(action==="adjust")window.adjustStock(productId);else if(action==="edit")window.editProduct(productId);else if(action==="delete")window.deleteProduct(productId);});
 document.getElementById("openProductModal").onclick=()=>openModal();
@@ -61,6 +80,66 @@ document.getElementById("exportInventory").onclick=()=>{
   URL.revokeObjectURL(link.href);
   SP.toast("Inventory exported.");
 };
+document.getElementById("downloadTemplate").onclick=()=>{
+  const contents="name,category,stock,price,min_stock\r\nExample product,General,10,99.50,2\r\n";
+  const url=URL.createObjectURL(new Blob([contents],{type:"text/csv;charset=utf-8"}));
+  const link=document.createElement("a");link.href=url;link.download="stockpilot-product-template.csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+document.getElementById("importInventory").onclick=()=>document.getElementById("inventoryFile").click();
+function parseCsv(text){
+  const rows=[];let row=[],field="",quoted=false;
+  text=text.replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){
+    const char=text[i];
+    if(quoted){
+      if(char==='"'&&text[i+1]==='"'){field+='"';i++;}
+      else if(char==='"')quoted=false;
+      else field+=char;
+    }else if(char==='"'&&field==="")quoted=true;
+    else if(char===","){row.push(field);field="";}
+    else if(char==="\n"||char==="\r"){
+      if(char==="\r"&&text[i+1]==="\n")i++;
+      row.push(field);field="";
+      if(row.some(value=>value.trim()!==""))rows.push(row);
+      row=[];
+    }else field+=char;
+  }
+  if(quoted)throw new Error(SP.t("invalidCsv"));
+  row.push(field);
+  if(row.some(value=>value.trim()!==""))rows.push(row);
+  return rows;
+}
+document.getElementById("inventoryFile").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];if(!file)return;
+  const status=document.getElementById("importStatus");
+  const button=document.getElementById("importInventory");
+  button.disabled=true;status.textContent="";
+  try{
+    const rows=parseCsv(await file.text());
+    if(rows.length<2)throw new Error(SP.t("invalidCsv"));
+    const headers=rows[0].map(value=>value.trim().toLowerCase().replace(/[_-]+/g," "));
+    const find=names=>headers.findIndex(header=>names.includes(header));
+    const columns={name:find(["name","product","product name"]),category:find(["category"]),stock:find(["stock","quantity","qty"]),price:find(["price","selling price","unit price"]),minStock:find(["min stock","minimum stock","minimum threshold"])};
+    if([columns.name,columns.category,columns.stock,columns.price].some(index=>index<0))throw new Error(SP.t("invalidCsv"));
+    let imported=0;const failures=[];
+    for(let i=1;i<rows.length;i++){
+      const cells=rows[i];
+      const name=(cells[columns.name]||"").trim(),category=(cells[columns.category]||"").trim();
+      const stockText=(cells[columns.stock]||"").trim(),priceText=(cells[columns.price]||"").trim();
+      const minText=columns.minStock<0?"0":(cells[columns.minStock]||"0").trim();
+      const stock=Number(stockText),price=Number(priceText),minStock=Number(minText||0);
+      if(!name||!category||stockText===""||priceText===""||!Number.isInteger(stock)||stock<0||!Number.isFinite(price)||price<0||!Number.isInteger(minStock)||minStock<0){failures.push(i+1);continue;}
+      try{
+        const response=await SP.post("addProduct",{name,category,stock,price,min_stock:minStock});
+        if(response?.status==="error"||response?.error)throw new Error(response.message||"API rejected product.");
+        imported++;
+      }catch(error){failures.push(i+1);}
+    }
+    await loadProducts();
+    status.textContent=`${SP.t("importSuccess")} ${imported} imported, ${failures.length} skipped.${failures.length?` Rows: ${failures.slice(0,10).join(", ")}${failures.length>10?"…":""}`:""}`;
+  }catch(error){status.textContent=error.message||SP.t("importFailed");SP.toast(status.textContent,"error");}
+  finally{button.disabled=false;event.target.value="";}
+});
 document.getElementById("closeProductModal").onclick=closeModal;
 document.getElementById("cancelProductModal").onclick=closeModal;
 const closeStockModal=()=>document.getElementById("stockModal").classList.remove("open");
@@ -68,9 +147,10 @@ document.getElementById("closeStockModal").onclick=closeStockModal;
 document.getElementById("cancelStockModal").onclick=closeStockModal;
 document.getElementById("searchQuery").oninput=render;document.getElementById("categoryFilter").onchange=render;document.getElementById("lowStockFilter").onchange=render;
 document.getElementById("productForm").addEventListener("submit",async event=>{event.preventDefault();const id=document.getElementById("productId").value;const payload={id,name:document.getElementById("productName").value.trim(),category:document.getElementById("productCategory").value.trim(),stock:Number(document.getElementById("productStock").value),price:Number(document.getElementById("productPrice").value),min_stock:Number(document.getElementById("productMinStock").value)};try{await SP.post(id?"updateProduct":"addProduct",payload);closeModal();SP.toast(SP.t(id?"productUpdated":"productCreated"));loadProducts();}catch(error){SP.toast(SP.t("saveFailed"),"error");}});
-document.getElementById("stockForm").addEventListener("submit",async event=>{event.preventDefault();const product=products.find(p=>String(p.id)===document.getElementById("adjustProductId").value);const quantity=Number(document.getElementById("adjustQuantity").value);if(!product||!Number.isInteger(quantity)||quantity<1)return;const nextStock=Number(product.stock||0)+(document.getElementById("adjustType").value==="add"?quantity:-quantity);if(nextStock<0){SP.toast(SP.t("stockCannotNegative"),"error");return;}try{const response=await SP.post("updateProduct",{id:product.id,name:product.name,category:product.category,stock:nextStock,price:Number(product.price||0),min_stock:Number(product.min_stock||0)});if(response?.status==="error"||response?.error)throw new Error(response.message||"Stock update failed.");closeStockModal();SP.toast(SP.t("stockUpdated"));await loadProducts();}catch(error){SP.toast(error.message||"Could not adjust stock.","error");}});
+document.getElementById("stockForm").addEventListener("submit",async event=>{event.preventDefault();const product=products.find(p=>String(p.id)===document.getElementById("adjustProductId").value);const quantity=Number(document.getElementById("adjustQuantity").value);const reason=document.getElementById("adjustReason").value.trim();if(!product||!Number.isInteger(quantity)||quantity<1||reason.length<3)return;const type=document.getElementById("adjustType").value;const nextStock=Number(product.stock||0)+(type==="add"?quantity:-quantity);if(nextStock<0){SP.toast(SP.t("stockCannotNegative"),"error");return;}try{const response=await SP.post("updateProduct",{id:product.id,name:product.name,category:product.category,stock:nextStock,price:Number(product.price||0),min_stock:Number(product.min_stock||0)});if(response?.status==="error"||response?.error)throw new Error(response.message||"Stock update failed.");try{saveMovement({productName:product.name,type,quantity,before:Number(product.stock||0),after:nextStock,reason,actor:localStorage.getItem("user_email")||localStorage.getItem("shop_name")||"Owner",createdAt:new Date().toISOString()});renderMovements();}catch(error){console.error("Stock updated but local history could not be saved.",error);SP.toast(SP.t("historySaveFailed"),"error");}closeStockModal();SP.toast(SP.t("stockUpdated"));await loadProducts();}catch(error){SP.toast(error.message||"Could not adjust stock.","error");}});
 window.addEventListener("DOMContentLoaded",loadProducts);
 document.addEventListener("stockpilot:languagechange",render);
+document.addEventListener("stockpilot:languagechange",renderMovements);
 </script>
 </body>
 </html>

@@ -49,6 +49,7 @@
       if (data.status === "success" && data.shop_id) {
         localStorage.setItem("shop_id", data.shop_id);
         localStorage.setItem("shop_name", data.shop_name || "StockPilot Store");
+        localStorage.setItem("user_email", document.getElementById("login_email").value.trim());
         location.href = "dashboard.html";
       } else {
         window.StockPilot.toast(data.message || "Invalid email or password.", "error");

@@ -15,6 +15,7 @@
         <section class="card"><div class="card-header"><h3 data-i18n="telegramNotifications">Telegram notifications</h3></div><div class="card-body"><form id="settingsForm"><div class="form-grid"><div class="form-group"><label for="telegramToken" data-i18n="botToken">Bot token</label><input class="field" type="password" id="telegramToken" placeholder="Bot token" data-i18n-placeholder="botToken"></div><div class="form-group"><label for="telegramChatId" data-i18n="chatId">Chat ID</label><input class="field" id="telegramChatId" placeholder="Chat ID" data-i18n-placeholder="chatId"></div></div><div class="form-actions"><button class="button" type="submit" data-i18n="saveSettings">Save settings</button></div></form></div></section>
         <section class="card"><div class="card-header"><h3 data-i18n="workspace">Workspace</h3></div><div class="card-body"><div class="form-grid"><div class="form-group"><label data-i18n="businessName">Business name</label><input class="field" id="shopNameSetting" data-shop-name></div><div class="form-group"><label data-i18n="workspaceId">Workspace ID</label><input class="field" id="workspaceId" readonly></div></div></div></section>
       </div>
+      <section class="card" style="margin-top:18px"><div class="card-header"><div><h3 data-i18n="backupJson">Download JSON backup</h3><span data-i18n="backupContents" style="display:block;margin-top:4px;color:var(--muted);font-size:12px">Products, sales and this browser's stock history; store the file safely.</span></div><button class="button secondary" id="downloadBackup" data-i18n="backupJson">Download JSON backup</button></div></section>
     </div>
   </main>
 </div>
@@ -31,6 +32,20 @@ document.getElementById("shopNameSetting").addEventListener("change",event=>{
   });
 });
 window.addEventListener("DOMContentLoaded",loadSettings);
+document.getElementById("downloadBackup").addEventListener("click",async()=>{
+  const button=document.getElementById("downloadBackup");
+  button.disabled=true;
+  try{
+    const [productData,salesData]=await Promise.all([SP.post("getProducts"),SP.post("getSales")]);
+    if(productData?.error||salesData?.error||productData?.status==="error"||salesData?.status==="error")throw new Error("Backup data could not be loaded.");
+    const movements=JSON.parse(localStorage.getItem(`stockpilot-movements-${SP.shopId()}`)||"[]");
+    const backup={format:"stockpilot-backup",version:1,shop_id:SP.shopId(),exported_at:new Date().toISOString(),products:Array.isArray(productData.products)?productData.products:[],sales:Array.isArray(salesData.sales)?salesData.sales:[],local_stock_adjustments:Array.isArray(movements)?movements:[]};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}));
+    const link=document.createElement("a");link.href=url;link.download=`stockpilot-backup-${new Date().toISOString().slice(0,10)}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    SP.toast(SP.t("backupSuccess"));
+  }catch(error){SP.toast(SP.t("backupFailed"),"error");}
+  finally{button.disabled=false;}
+});
 </script>
 </body>
 </html>

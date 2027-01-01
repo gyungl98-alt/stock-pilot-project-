@@ -24,11 +24,13 @@
     <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu">☰</button><h1 data-i18n="dashboard">Dashboard</h1></div><div class="topbar-actions"><button class="icon-button" id="refreshDashboard" title="Refresh dashboard" aria-label="Refresh dashboard">↻</button></div></header>
     <div class="content">
       <div class="page-heading"><div><h2 data-i18n="operatingOverview">Operating overview</h2><p data-shop-name>StockPilot Store</p></div><a class="button" href="sales.html" data-i18n="recordSale">Record sale</a></div>
-      <section class="kpi-grid">
+      <section class="kpi-grid dashboard-kpi-grid">
         <article class="kpi"><div class="kpi-head"><span data-i18n="totalProducts">Total products</span><span class="kpi-icon">PK</span></div><div class="kpi-value" id="totalProducts">0</div><div class="kpi-meta" data-i18n="activeCatalog">Active catalog</div></article>
         <article class="kpi"><div class="kpi-head"><span data-i18n="lowStock">Low stock</span><span class="kpi-icon">LK</span></div><div class="kpi-value" id="lowStock">0</div><div class="kpi-meta" data-i18n="needsAttention">Needs attention</div></article>
         <article class="kpi"><div class="kpi-head"><span data-i18n="todaysSales">Today's sales</span><span class="kpi-icon">TD</span></div><div class="kpi-value" id="todaySales">₹0</div><div class="kpi-meta" data-i18n="grossRevenue">Gross revenue</div></article>
         <article class="kpi"><div class="kpi-head"><span data-i18n="monthlyRevenue">Monthly revenue</span><span class="kpi-icon">MR</span></div><div class="kpi-value" id="monthRevenue">₹0</div><div class="kpi-meta" data-i18n="thisMonth">This month</div></article>
+        <article class="kpi"><div class="kpi-head"><span data-i18n="stockSalesValue">Stock value (selling price)</span><span class="kpi-icon">SV</span></div><div class="kpi-value" id="stockValue">₹0</div><div class="kpi-meta" data-i18n="stockSalesValue">Stock value (selling price)</div></article>
+        <article class="kpi"><div class="kpi-head"><span data-i18n="salesCountToday">Sales count today</span><span class="kpi-icon">#</span></div><div class="kpi-value" id="salesCountToday">0</div><div class="kpi-meta" data-i18n="today">Today</div></article>
       </section>
       <section class="grid-2">
         <article class="card"><div class="card-header"><h3 data-i18n="revenueTrend">Revenue trend</h3><span data-i18n="todayWeekMonth" style="color:#64748b;font-size:12px">Today / Week / Month</span></div><div class="card-body"><div class="chart-wrap"><canvas id="salesChart"></canvas></div></div></article>
@@ -45,18 +47,22 @@ const sampleProducts = [
   {name:"USB-C Charger",category:"Electronics",stock:0,price:1299,min_stock:5},
   {name:"Cotton T-Shirt",category:"Clothing",stock:24,price:799,min_stock:8}
 ];
+const sampleSales = [{date:new Date().toISOString()},{date:new Date(Date.now()-86400000).toISOString()}];
 async function loadDashboard() {
   window.StockPilot.requireSession();
   let products = sampleProducts;
+  let sales = sampleSales;
   let analytics = {todayRevenue:18450,weekRevenue:68520,monthRevenue:248600};
   if (window.StockPilot.shopId()) {
     try {
-      const [productData, analyticsData] = await Promise.all([
+      const [productData, analyticsData, salesData] = await Promise.all([
         window.StockPilot.post("getProducts"),
-        window.StockPilot.post("getSalesAnalytics")
+        window.StockPilot.post("getSalesAnalytics"),
+        window.StockPilot.post("getSales")
       ]);
       if (Array.isArray(productData.products)) products = productData.products;
       if (analyticsData && typeof analyticsData === "object") analytics = {...analytics,...analyticsData};
+      if (Array.isArray(salesData.sales)) sales = salesData.sales;
     } catch (error) { console.warn("Using preview data:", error); }
   }
   const lowStock = products.filter(p => Number(p.stock||0) <= Number(p.min_stock||0)).length;
@@ -64,6 +70,11 @@ async function loadDashboard() {
   document.getElementById("lowStock").textContent = lowStock;
   document.getElementById("todaySales").textContent = window.StockPilot.formatCurrency(analytics.todayRevenue);
   document.getElementById("monthRevenue").textContent = window.StockPilot.formatCurrency(analytics.monthRevenue);
+  const inventoryValue = products.reduce((sum, product) => sum + Number(product.stock || 0) * Number(product.price || 0), 0);
+  document.getElementById("stockValue").textContent = window.StockPilot.formatCurrency(inventoryValue);
+  const todayKey = new Date().toLocaleDateString("en-CA");
+  const salesToday = sales.filter(sale => sale.date && new Date(sale.date).toLocaleDateString("en-CA") === todayKey).length;
+  document.getElementById("salesCountToday").textContent = salesToday;
   if (window.Chart) {
     if (window.salesChart) window.salesChart.destroy();
     if (window.inventoryChart) window.inventoryChart.destroy();

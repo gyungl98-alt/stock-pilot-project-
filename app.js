@@ -61,7 +61,16 @@
       authHeadline:"One workspace. Every stock decision.", authDescription:"Move faster with a complete operating view of your inventory, sales, and customer growth.",
       emptyProducts:"No products match your filters.", adminSecurityNote:"Admin operations must be authorized by the backend. This static page is an interface, not an access-control boundary.",
       signupHeadline:"Build a stronger retail operation.",
-      signupDescription:"Bring inventory visibility, sales tracking, and subscription management into one dependable platform."
+      signupDescription:"Bring inventory visibility, sales tracking, and subscription management into one dependable platform.",
+      stockSalesValue:"Stock value (selling price)", salesCountToday:"Sales count today",
+      importCsv:"Import CSV", downloadTemplate:"CSV template", stockHistory:"Stock adjustment history",
+      localHistoryNote:"Saved on this browser only; not a server audit log.", movementType:"Movement",
+      change:"Change", reason:"Reason", time:"Time", actor:"User", noMovements:"No stock adjustments recorded here yet.",
+      importSuccess:"CSV import finished.", importFailed:"CSV import failed.", invalidCsv:"CSV format is invalid or required columns are missing.",
+      backupJson:"Download JSON backup", backupSuccess:"Backup downloaded.", backupFailed:"Could not create a backup.",
+      topProducts:"Top-selling products", unitsSold:"Units sold", noSalesData:"No sales data available.",
+      historySaveFailed:"Stock changed, but local history could not be saved.",
+      backupContents:"Products, sales and this browser's stock history; store the file safely."
     },
     hi: {
       dashboard:"डैशबोर्ड", inventory:"इन्वेंटरी", sales:"बिक्री", subscription:"सब्सक्रिप्शन", settings:"सेटिंग्स",
@@ -123,7 +132,16 @@
       authHeadline:"एक वर्कस्पेस। हर स्टॉक निर्णय।", authDescription:"इन्वेंटरी, बिक्री और बिज़नेस की पूरी जानकारी के साथ तेज़ी से आगे बढ़ें।",
       emptyProducts:"फ़िल्टर से मेल खाते प्रोडक्ट नहीं मिले।", adminSecurityNote:"एडमिन कार्रवाई बैकएंड से अधिकृत होनी चाहिए। यह स्टैटिक पेज इंटरफ़ेस है, सुरक्षा सीमा नहीं।",
       signupHeadline:"अपने रिटेल बिज़नेस को बेहतर बनाएँ।",
-      signupDescription:"इन्वेंटरी, बिक्री ट्रैकिंग और सब्सक्रिप्शन प्रबंधन को एक भरोसेमंद प्लेटफ़ॉर्म में जोड़ें।"
+      signupDescription:"इन्वेंटरी, बिक्री ट्रैकिंग और सब्सक्रिप्शन प्रबंधन को एक भरोसेमंद प्लेटफ़ॉर्म में जोड़ें।",
+      stockSalesValue:"स्टॉक मूल्य (बिक्री कीमत पर)", salesCountToday:"आज की बिक्री संख्या",
+      importCsv:"CSV आयात", downloadTemplate:"CSV टेम्पलेट", stockHistory:"स्टॉक समायोजन इतिहास",
+      localHistoryNote:"यह केवल इसी ब्राउज़र में सेव है; सर्वर ऑडिट लॉग नहीं।", movementType:"मूवमेंट",
+      change:"बदलाव", reason:"कारण", time:"समय", actor:"यूज़र", noMovements:"अभी यहाँ कोई स्टॉक समायोजन दर्ज नहीं है।",
+      importSuccess:"CSV आयात पूरा हुआ।", importFailed:"CSV आयात विफल हुआ।", invalidCsv:"CSV फ़ॉर्मैट गलत है या ज़रूरी कॉलम नहीं हैं।",
+      backupJson:"JSON बैकअप डाउनलोड", backupSuccess:"बैकअप डाउनलोड हो गया।", backupFailed:"बैकअप नहीं बन सका।",
+      topProducts:"सबसे ज़्यादा बिके प्रोडक्ट", unitsSold:"बिकी हुई यूनिट", noSalesData:"बिक्री डेटा उपलब्ध नहीं है।",
+      historySaveFailed:"स्टॉक बदला, लेकिन लोकल इतिहास सेव नहीं हो सका।",
+      backupContents:"प्रोडक्ट, बिक्री और इस ब्राउज़र का स्टॉक इतिहास; फ़ाइल सुरक्षित रखें।"
     }
   };
 
@@ -202,6 +220,7 @@
       document.querySelectorAll(".logout").forEach(button => button.addEventListener("click", () => {
         localStorage.removeItem("shop_id");
         localStorage.removeItem("shop_name");
+        localStorage.removeItem("user_email");
         location.href = "login.html";
       }));
       const shopName = localStorage.getItem("shop_name") || "StockPilot Store";

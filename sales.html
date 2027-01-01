@@ -22,6 +22,7 @@
         <article class="card"><div class="card-header sales-tools"><h3 data-i18n="salesHistory">Sales history</h3><div class="sales-filters"><input class="field" id="salesSearch" placeholder="Search sales" data-i18n-placeholder="searchSales"><input class="field" id="salesFrom" type="date" aria-label="Sales from date"><input class="field" id="salesTo" type="date" aria-label="Sales to date"><button class="button secondary" id="exportSales" data-i18n="exportCsv">Export CSV</button></div></div><div class="table-wrap"><table><thead><tr><th data-i18n="saleId">Sale</th><th data-i18n="product">Product</th><th data-i18n="quantity">Quantity</th><th data-i18n="amount">Amount</th><th data-i18n="date">Date</th></tr></thead><tbody id="salesBody"></tbody></table></div></article>
         <article class="card"><div class="card-header"><h3 data-i18n="revenueOverview">Revenue overview</h3></div><div class="card-body"><div class="chart-wrap"><canvas id="salesChart"></canvas></div></div></article>
       </section>
+      <section class="card" style="margin-top:18px"><div class="card-header"><h3 data-i18n="topProducts">Top-selling products</h3></div><div class="table-wrap"><table><thead><tr><th data-i18n="product">Product</th><th data-i18n="unitsSold">Units sold</th><th data-i18n="amount">Amount</th></tr></thead><tbody id="topProductsBody"></tbody></table></div></section>
     </div>
   </main>
 </div>
@@ -44,6 +45,10 @@ function renderSales(){
     return (!query||haystack.includes(query))&&(!from||day>=from)&&(!to||day<=to);
   });
   document.getElementById("salesBody").innerHTML=filteredSales.length?filteredSales.map(s=>`<tr><td><strong>${SP.escapeHtml(s.id||"—")}</strong></td><td>${SP.escapeHtml(s.product_id||"—")}</td><td>${Number(s.quantity||0)}</td><td>${SP.formatCurrency(s.amount)}</td><td>${SP.formatDate(s.date)}</td></tr>`).join(""):`<tr><td colspan="5"><div class="empty">${SP.t("noSales")}</div></td></tr>`;
+  const grouped=new Map();
+  for(const sale of sales){const product=String(sale.product_id||"—");const current=grouped.get(product)||{quantity:0,amount:0};current.quantity+=Number(sale.quantity||0);current.amount+=Number(sale.amount||0);grouped.set(product,current);}
+  const top=[...grouped.entries()].sort((a,b)=>b[1].quantity-a[1].quantity).slice(0,5);
+  document.getElementById("topProductsBody").innerHTML=top.length?top.map(([name,summary])=>`<tr><td><strong>${SP.escapeHtml(name)}</strong></td><td>${summary.quantity}</td><td>${SP.formatCurrency(summary.amount)}</td></tr>`).join(""):`<tr><td colspan="3"><div class="empty">${SP.t("noSalesData")}</div></td></tr>`;
 }
 async function loadSales(){
   SP.requireSession();
