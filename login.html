@@ -1,107 +1,65 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Login - StockPilot</title>
-  <style>
-    .auth-container {
-      width: 300px;
-      margin: 100px auto;
-      padding: 20px;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      text-align: center;
-      background: #f9f9f9;
-    }
-
-    .auth-container h1 {
-      margin-bottom: 20px;
-    }
-
-    .auth-container form {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .auth-container input, .auth-container button {
-      padding: 10px;
-    }
-
-    .auth-container button {
-      background: #3498db;
-      color: #fff;
-      border: none;
-      cursor: pointer;
-    }
-
-    .auth-container button:hover {
-      background: #2980b9;
-    }
-
-    #loginStatus {
-      margin-top: 15px;
-      font-weight: bold;
-      color: red;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in — StockPilot</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
-  <div class="auth-container">
-    <h1>Login</h1>
-
-    <form id="loginForm">
-      <input type="email" id="login_email" placeholder="Email" required>
-      <input type="password" id="login_password" placeholder="Password" required>
-      <button type="submit">Login</button>
-    </form>
-
-    <p>Don't have an account? <a href="signup.html">Signup</a></p>
-    <div id="loginStatus"></div>
-  </div>
-
-<script>
-const API_URL = "https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec";
-
-document.getElementById("loginForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-
-  const email = document.getElementById("login_email").value;
-  const password = document.getElementById("login_password").value;
-
-  try {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "login",
-        email: email,
-        password: password
-      })
-    });
-
-    const text = await res.text();
-    console.log("RAW RESPONSE:", text);
-
-    if (!text) throw new Error("Empty response");
-
-    const data = JSON.parse(text);
-
-    if (data.status === "success") {
-      localStorage.setItem("shop_id", data.shop_id);
-      window.location.href = "dashboard.html";
-    } else {
-      document.getElementById("loginStatus").innerText = data.message || "Invalid credentials";
+  <main class="auth-page">
+    <section class="auth-side">
+      <a class="brand" href="index.html"><span class="brand-mark">SP</span><span class="brand-name">StockPilot</span></a>
+      <div class="auth-card">
+        <h1>Welcome back</h1>
+        <p>Sign in to your workspace.</p>
+        <form id="loginForm">
+          <div class="form-group"><label for="login_email">Work email</label><input class="field" type="email" id="login_email" autocomplete="email" placeholder="name@company.com" required></div>
+          <div class="form-group"><label for="login_password">Password</label><input class="field" type="password" id="login_password" autocomplete="current-password" placeholder="Enter your password" required></div>
+          <button class="button" type="submit">Sign in</button>
+        </form>
+        <p class="auth-switch">New to StockPilot? <a href="signup.html">Create a workspace</a></p>
+      </div>
+    </section>
+    <aside class="auth-visual">
+      <div class="visual-copy">
+        <h2>One workspace. Every stock decision.</h2>
+        <p>Move faster with a complete operating view of your inventory, sales, and customer growth.</p>
+      </div>
+    </aside>
+  </main>
+  <script src="app.js"></script>
+  <script>
+  document.getElementById("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = event.currentTarget.querySelector("button");
+    button.disabled = true;
+    button.textContent = "Signing in...";
+    try {
+      const response = await fetch(window.StockPilot.apiUrl, {
+        method: "POST",
+        headers: {"Content-Type":"text/plain;charset=utf-8"},
+        body: JSON.stringify({
+          action:"login",
+          email:document.getElementById("login_email").value.trim(),
+          password:document.getElementById("login_password").value
+        })
+      });
+      const data = await response.json();
+      if (data.status === "success" && data.shop_id) {
+        localStorage.setItem("shop_id", data.shop_id);
+        localStorage.setItem("shop_name", data.shop_name || "StockPilot Store");
+        location.href = "dashboard.html";
+      } else {
+        window.StockPilot.toast(data.message || "Invalid email or password.", "error");
+      }
+    } catch (error) {
+      window.StockPilot.toast("Unable to reach the service. Check your connection and try again.", "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Sign in";
     }
-
-  } catch (err) {
-    console.error(err);
-    document.getElementById("loginStatus").innerText = "Server error";
-  }
-});
-</script>
-
+  });
+  </script>
 </body>
 </html>
-
-

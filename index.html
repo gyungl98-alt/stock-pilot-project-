@@ -1,163 +1,65 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StockPilot - Home</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Poppins', sans-serif;
-    }
-
-    body {
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #fff;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 20px 50px;
-    }
-
-    header h1 {
-      font-size: 24px;
-      color: #38bdf8;
-    }
-
-    nav a {
-      margin-left: 20px;
-      text-decoration: none;
-      color: #fff;
-      font-weight: 400;
-      transition: 0.3s;
-    }
-
-    nav a:hover {
-      color: #38bdf8;
-    }
-
-    .hero {
-      height: 80vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-    }
-
-    .hero h2 {
-      font-size: 42px;
-      margin-bottom: 20px;
-    }
-
-    .hero p {
-      font-size: 18px;
-      margin-bottom: 30px;
-      color: #cbd5f5;
-    }
-
-    .buttons a {
-      text-decoration: none;
-      margin: 10px;
-      padding: 12px 25px;
-      border-radius: 30px;
-      background: #38bdf8;
-      color: #000;
-      font-weight: 600;
-      transition: 0.3s;
-    }
-
-    .buttons a:hover {
-      background: #0ea5e9;
-      color: #fff;
-    }
-
-    .features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 20px;
-      padding: 50px;
-    }
-
-    .card {
-      background: rgba(255,255,255,0.05);
-      padding: 20px;
-      border-radius: 15px;
-      text-align: center;
-      transition: 0.3s;
-    }
-
-    .card:hover {
-      transform: translateY(-5px);
-      background: rgba(255,255,255,0.1);
-    }
-
-    .card h3 {
-      margin-bottom: 10px;
-      color: #38bdf8;
-    }
-
-    footer {
-      text-align: center;
-      padding: 20px;
-      background: #020617;
-      margin-top: 30px;
-    }
-  </style>
+  <meta name="description" content="StockPilot modern inventory and sales management for growing businesses.">
+  <title>StockPilot — Inventory Operations, Simplified</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="landing">
+  <header class="landing-header">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">SP</span>
+      <span class="brand-name">StockPilot</span>
+    </a>
+    <nav class="landing-nav">
+      <a href="#features">Features</a>
+      <a href="login.html">Sign in</a>
+      <a class="button" href="signup.html">Start free</a>
+    </nav>
+  </header>
 
-<header>
-  <h1>StockPilot</h1>
-  <nav>
-    <a href="login.html">Login</a>
-    <a href="signup.html">Signup</a>
-    <a href="dashboard.html">Dashboard</a>
-  </nav>
-</header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Inventory operations, <span>under control.</span></h1>
+        <p>StockPilot gives every shop a clear view of products, sales, revenue, and low-stock risks—without spreadsheets or operational guesswork.</p>
+        <div class="hero-actions">
+          <a class="button" href="signup.html">Create your workspace</a>
+          <a class="button secondary" href="dashboard.html" onclick="localStorage.setItem('shop_id','demo-store');localStorage.setItem('shop_name','Demo Retail Store')">View demo dashboard</a>
+        </div>
+      </div>
+      <div class="hero-preview" aria-hidden="true">
+        <div class="preview-card">
+          <div class="preview-bar"></div>
+          <div class="preview-grid">
+            <div class="preview-kpi"></div><div class="preview-kpi"></div><div class="preview-kpi"></div>
+          </div>
+          <div class="preview-chart"></div>
+        </div>
+      </div>
+    </section>
 
-<section class="hero">
-  <h2>Manage Your Inventory Like a Pro 🚀</h2>
-  <p>StockPilot helps you track sales, manage inventory, and grow your business smarter.</p>
-  <div class="buttons">
-    <a href="signup.html">Get Started</a>
-    <a href="login.html">Login</a>
-  </div>
-</section>
-
-<section class="features">
-  <div class="card">
-    <h3>📊 Dashboard</h3>
-    <p>View complete analytics and insights of your business.</p>
-  </div>
-
-  <div class="card">
-    <h3>📦 Inventory</h3>
-    <p>Manage stock levels and product details easily.</p>
-  </div>
-
-  <div class="card">
-    <h3>💰 Sales</h3>
-    <p>Track all your sales and revenue in one place.</p>
-  </div>
-
-  <div class="card">
-    <h3>⚙️ Admin Panel</h3>
-    <p>Control users and system settings securely.</p>
-  </div>
-</section>
-
-<footer>
-  <p>© 2026 StockPilot | Built for SaaS Level Projects</p>
-</footer>
-
+    <section class="landing-features" id="features">
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="kpi-icon">01</div>
+          <h3>Real-time inventory</h3>
+          <p>Track quantities, minimum stock thresholds, categories, pricing, and product health from one workspace.</p>
+        </article>
+        <article class="feature">
+          <div class="kpi-icon">02</div>
+          <h3>Sales intelligence</h3>
+          <p>Record transactions and monitor daily, weekly, and monthly performance with visual analytics.</p>
+        </article>
+        <article class="feature">
+          <div class="kpi-icon">03</div>
+          <h3>Built for operators</h3>
+          <p>Fast workflows, clear alerts, subscription controls, and a responsive interface for every device.</p>
+        </article>
+      </div>
+    </section>
+  </main>
 </body>
 </html>
-

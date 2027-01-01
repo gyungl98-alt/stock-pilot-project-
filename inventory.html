@@ -1,503 +1,58 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Inventory - StockPilot</title>
-  <style>
-  form {
-  margin-bottom: 20px;
-  display: flex;
-  gap: 10px;
-}
-
-form input, form button {
-  padding: 8px;
-}
-
-.filters {
-  margin-bottom: 20px;
-  display: flex;
-  gap: 10px;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-table th, table td {
-  border: 1px solid #ddd;
-  padding: 10px;
-  text-align: center;
-}
-
-table th {
-  background: #f4f4f4;
-}
-
-/* added css */
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  display: flex;
-}
-
-.sidebar {
-  width: 200px;
-  background: #333;
-  color: #fff;
-  min-height: 100vh;
-  padding: 20px;
-}
-
-.sidebar h2 {
-  margin: 0 0 20px;
-}
-
-.sidebar ul {
-  list-style: none;
-  padding: 0;
-}
-
-.sidebar ul li {
-  margin: 10px 0;
-}
-
-.sidebar ul li a {
-  color: #fff;
-  text-decoration: none;
-}
-
-.sidebar ul li a.active {
-  font-weight: bold;
-  text-decoration: underline;
-}
-
-.main {
-  flex: 1;
-  padding: 20px;
-}
-.main h1 {
-  margin-top: 0;  
-}
-
-   </style>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory — StockPilot</title><link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="sidebar">
-    <h2>StockPilot</h2>
-    <ul>
-      <li><a href="dashboard.html">Dashboard</a></li>
-      <li><a href="inventory.html" class="active">Inventory</a></li>
-      <li><a href="sales.html">Sales</a></li>
-      <li><a href="subscription.html">Subscription</a></li>
-      <li><a href="settings.html">Settings</a></li>
-      <li><a href="login.html">Logout</a></li>
-    </ul>
-  </div>
-
-  <div class="main">
-    <h1>Inventory</h1>
-
-    <!-- Add Product Form -->
-    <form id="addProductForm">
-      <input type="text" id="name" placeholder="Product Name" required>
-      <input type="text" id="category" placeholder="Category" required>
-      <input type="number" id="stock" placeholder="Stock" required>
-      <input type="number" id="price" placeholder="Price" required>
-      <input type="number" id="min_stock" placeholder="Min Stock" required>
-      <button type="submit">Add Product</button>
-    </form>
-
-    <!-- Search & Filters -->
-    <div class="filters">
-      <input type="text" id="searchQuery" placeholder="Search product...">
-      <select id="categoryFilter">
-        <option value="">All Categories</option>
-        <option value="Electronics">Electronics</option>
-        <option value="Clothing">Clothing</option>
-        <option value="Food">Food</option>
-      </select>
-      <label>
-        <input type="checkbox" id="lowStockFilter"> Low Stock Only
-      </label>
-      <button onclick="loadProducts()">Apply Filters</button>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="dashboard.html"><span class="brand-mark">SP</span><span class="brand-name">StockPilot</span></a>
+    <p class="workspace-label">Workspace</p>
+    <nav class="nav"><a href="dashboard.html">Dashboard</a><a class="active" href="inventory.html">Inventory</a><a href="sales.html">Sales</a><a href="subscription.html">Subscription</a><a href="settings.html">Settings</a></nav>
+    <div class="sidebar-footer"><div class="user-chip"><div class="avatar">SP</div><div><strong data-shop-name>Store</strong><span>Administrator</span></div><button class="logout" title="Sign out">↗</button></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu">☰</button><h1>Inventory</h1></div><div class="topbar-actions"><button class="icon-button">⌕</button></div></header>
+    <div class="content">
+      <div class="page-heading"><div><h2>Product catalog</h2><p>Manage stock levels and product details.</p></div><button class="button" id="openProductModal">+ Add product</button></div>
+      <section class="card">
+        <div class="card-header"><div class="toolbar" style="width:100%;margin:0"><div class="filters"><input class="field search-field" id="searchQuery" placeholder="Search products..."><select class="field" id="categoryFilter" style="max-width:180px"><option value="">All categories</option><option>Groceries</option><option>Electronics</option><option>Clothing</option><option>Food</option></select></div><label style="display:flex;align-items:center;gap:7px;color:#64748b;font-size:12px"><input type="checkbox" id="lowStockFilter"> Low stock only</label></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Price</th><th>Threshold</th><th>Status</th><th>Actions</th></tr></thead><tbody id="productsBody"></tbody></table></div>
+      </section>
     </div>
-
-    <!-- Product Table -->
-    <table id="productsTable">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Category</th>
-          <th>Stock</th>
-          <th>Price</th>
-          <th>Min Stock</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </div>
-
-  <script>
-    // Apply filters to product array locally
-function renderProducts(products) {
-  const query = document.getElementById("searchQuery").value.trim().toLowerCase();
-  const category = document.getElementById("categoryFilter").value;
-  const lowStock = document.getElementById("lowStockFilter").checked;
-
-  const filtered = (products || []).filter(p => {
-    const nameMatch = !query || (p.name || "").toString().toLowerCase().includes(query);
-    const categoryMatch = !category || (p.category || "") === category;
-    const lowStockMatch = !lowStock || (Number(p.stock) <= Number(p.min_stock));
-    return nameMatch && categoryMatch && lowStockMatch;
-  });
-
-  const tbody = document.querySelector("#productsTable tbody");
-  tbody.innerHTML = "";
-
-  if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6">No products found</td></tr>';
-    return;
-  }
-
-  filtered.forEach(p => {
-    const row = `<tr>
-      <td>${p.name || ''}</td>
-      <td>${p.category || ''}</td>
-      <td>${p.stock || 0}</td>
-      <td>₹${p.price || 0}</td>
-      <td>${p.min_stock || 0}</td>
-      <td>
-        <button onclick="editProduct('${p.id}')">Edit</button>
-        <button onclick="deleteProduct('${p.id}')">Delete</button>
-      </td>
-    </tr>`;
-    tbody.innerHTML += row;
-  });
+  </main>
+</div>
+<div class="modal-backdrop" id="productModal"><div class="modal"><div class="modal-header"><h3 id="productModalTitle">Add product</h3><button class="close-button" id="closeProductModal">×</button></div><div class="modal-body"><form id="productForm"><input type="hidden" id="productId"><div class="form-grid"><div class="form-group"><label for="productName">Product name</label><input class="field" id="productName" required></div><div class="form-group"><label for="productCategory">Category</label><input class="field" id="productCategory" required></div><div class="form-group"><label for="productStock">Stock quantity</label><input class="field" id="productStock" type="number" min="0" required></div><div class="form-group"><label for="productPrice">Unit price</label><input class="field" id="productPrice" type="number" min="0" step="0.01" required></div><div class="form-group"><label for="productMinStock">Minimum threshold</label><input class="field" id="productMinStock" type="number" min="0" required></div></div><div class="form-actions"><button type="button" class="button secondary" id="cancelProductModal">Cancel</button><button class="button" type="submit" id="saveProduct">Save product</button></div></form></div></div></div>
+<script src="app.js"></script>
+<script>
+const SP=window.StockPilot;
+let products=[];
+const fallback=[
+  {id:"SP-1001",name:"Premium Rice 5kg",category:"Groceries",stock:42,price:680,min_stock:12},
+  {id:"SP-1002",name:"Cooking Oil 1L",category:"Groceries",stock:8,price:185,min_stock:15},
+  {id:"SP-1003",name:"USB-C Charger",category:"Electronics",stock:0,price:1299,min_stock:5},
+  {id:"SP-1004",name:"Cotton T-Shirt",category:"Clothing",stock:24,price:799,min_stock:8}
+];
+function statusFor(p){const stock=Number(p.stock||0),min=Number(p.min_stock||0);if(stock<=0)return ["Out of stock","danger"];if(stock<=min)return ["Low stock","warning"];return ["In stock",""]; }
+function render(){
+  const query=document.getElementById("searchQuery").value.trim().toLowerCase();
+  const category=document.getElementById("categoryFilter").value;
+  const low=document.getElementById("lowStockFilter").checked;
+  const filtered=products.filter(p=>(!query||String(p.name||"").toLowerCase().includes(query))&&(!category||p.category===category)&&(!low||Number(p.stock||0)<=Number(p.min_stock||0)));
+  document.getElementById("productsBody").innerHTML=filtered.length?filtered.map(p=>{const [status,statusClass]=statusFor(p);return `<tr><td><strong>${SP.escapeHtml(p.name)}</strong></td><td>${SP.escapeHtml(p.category||"—")}</td><td>${Number(p.stock||0)}</td><td>${SP.formatCurrency(p.price)}</td><td>${Number(p.min_stock||0)}</td><td><span class="status ${statusClass}">${status}</span></td><td><div class="actions"><button class="icon-action" title="Edit" onclick="editProduct('${SP.escapeHtml(p.id||"")}')">✎</button><button class="icon-action" title="Delete" onclick="deleteProduct('${SP.escapeHtml(p.id||"")}')">⌫</button></div></td></tr>`}).join(""):'<tr><td colspan="7"><div class="empty">No products match your filters.</div></td></tr>';
 }
-
-function loadProducts() {
-  const shop_id = localStorage.getItem("shop_id");
-
-  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
-    method: "POST",
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      action: "searchProducts",
-      shop_id: shop_id
-    })
-  })
-  .then(res => res.json())
-  .then(data => {
-    if (!data || !Array.isArray(data.products)) {
-      console.error('Unexpected response:', data);
-      renderProducts([]);
-      return;
-    }
-    renderProducts(data.products);
-  })
-  .catch(err => {
-    console.error('Failed fetching products:', err);
-    renderProducts([]);
-  });
-}
-
-// Add product
-document.getElementById("addProductForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const shop_id = localStorage.getItem("shop_id");
-
-  const data = {
-    action: "addProduct",
-    shop_id: shop_id,
-    name: document.getElementById("name").value,
-    category: document.getElementById("category").value,
-    stock: parseInt(document.getElementById("stock").value),
-    price: parseFloat(document.getElementById("price").value),
-    min_stock: parseInt(document.getElementById("min_stock").value)
-  };
-
-  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
-    method: "POST",
-    body: JSON.stringify(data)
-  })
-  .then(res => res.json())
-  .then(resp => {
-    alert(resp.message || "Product added!");
-    // Delay refresh slightly to avoid App Script latency and allow sheet write to settle
-    setTimeout(loadProducts, 700);
-    document.getElementById("addProductForm").reset();
-  })
-  .catch(err => {
-    console.error('Add product error', err);
-    alert('Could not add product. Please try again.');
-  });
-});
-
-// Edit product
-function editProduct(id) {
-  const newName = prompt("Enter new name:");
-  if (!newName) return;
-  const shop_id = localStorage.getItem("shop_id");
-
-  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
-    method: "POST",
-    body: JSON.stringify({
-      action: "updateProduct",
-      shop_id: shop_id,
-      id: id,
-      name: newName,
-      category: "Updated",
-      stock: 50,
-      price: 100,
-      min_stock: 10
-    })
-  })
-  .then(res => res.json())
-  .then(resp => {
-    alert(resp.message);
-    loadProducts();
-  });
-}
-
-// Delete product
-function deleteProduct(id) {
-  const shop_id = localStorage.getItem("shop_id");
-  if (!confirm("Delete this product?")) return;
-
-  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
-    method: "POST",
-    body: JSON.stringify({
-      action: "deleteProduct",
-      shop_id: shop_id,
-      id: id
-    })
-  })
-  .then(res => res.json())
-  .then(resp => {
-    alert(resp.message);
-    loadProducts();
-  });
-}
-
-// Keep last loaded products for filtering
-let productsCache = [];
-
-function renderProducts(products) {
-  const query = document.getElementById("searchQuery").value.trim().toLowerCase();
-  const category = document.getElementById("categoryFilter").value;
-  const lowStock = document.getElementById("lowStockFilter").checked;
-
-  const filtered = (products || []).filter(p => {
-    const name = (p.name || "").toString().toLowerCase();
-    const categoryName = (p.category || "").toString();
-    const stock = Number(p.stock || 0);
-    const minStock = Number(p.min_stock || 0);
-
-    const nameMatch = !query || name.includes(query);
-    const categoryMatch = !category || categoryName === category;
-    const lowStockMatch = !lowStock || stock <= minStock;
-
-    return nameMatch && categoryMatch && lowStockMatch;
-  });
-
-  const tbody = document.querySelector("#productsTable tbody");
-  tbody.innerHTML = "";
-
-  if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6">No products found</td></tr>';
-    return;
-  }
-
-  filtered.forEach(p => {
-    const row = `<tr>
-      <td>${p.name || ''}</td>
-      <td>${p.category || ''}</td>
-      <td>${p.stock || 0}</td>
-      <td>₹${p.price || 0}</td>
-      <td>${p.min_stock || 0}</td>
-      <td>
-        <button onclick="editProduct('${p.id}')">Edit</button>
-        <button onclick="deleteProduct('${p.id}')">Delete</button>
-      </td>
-    </tr>`;
-    tbody.innerHTML += row;
-  });
-}
-
-function loadProducts() {
-  const shop_id = localStorage.getItem("shop_id");
-  if (!shop_id) {
-    alert('shop_id missing in localStorage.');
-    return;
-  }
-
-  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
-    method: "POST",
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      action: "getProducts",
-      shop_id: shop_id
-    })
-  })
-  .then(res => res.json())
-  .then(data => {
-    productsCache = Array.isArray(data.products) ? data.products : (Array.isArray(data) ? data : []);
-    renderProducts(productsCache);
-  })
-  .catch(err => {
-    console.error('Failed fetching products:', err);
-    productsCache = [];
-    renderProducts(productsCache);
-  });
-}
-
-function applyFilters() {
-  renderProducts(productsCache);
-}
-
-const searchQuery = document.getElementById("searchQuery");
-const categoryFilter = document.getElementById("categoryFilter");
-const lowStockFilter = document.getElementById("lowStockFilter");
-
-searchQuery.addEventListener('input', applyFilters);
-categoryFilter.addEventListener('change', applyFilters);
-lowStockFilter.addEventListener('change', applyFilters);
-
-// Add product
-const addProductForm = document.getElementById("addProductForm");
-addProductForm.addEventListener("submit", e => {
-  e.preventDefault();
-  const shop_id = localStorage.getItem("shop_id");
-
-  const data = {
-    action: "addProduct",
-    shop_id: shop_id,
-    name: document.getElementById("name").value,
-    category: document.getElementById("category").value,
-    stock: Number(document.getElementById("stock").value),
-    price: Number(document.getElementById("price").value),
-    min_stock: Number(document.getElementById("min_stock").value)
-  };
-
-  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
-    method: "POST",
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(data)
-  })
-  .then(res => res.json())
-  .then(resp => {
-    alert(resp.message || "Product added!");
-    addProductForm.reset();
-    setTimeout(loadProducts, 700);
-    updateDashboardWidget();
-  })
-  .catch(err => {
-    console.error('Add product error', err);
-    alert('Could not add product. Please try again.');
-  });
-});
-
-// Edit product
-function editProduct(id) {
-  const newName = prompt("Enter new name:");
-  if (!newName) return;
-
-  const product = productsCache.find(p => p.id === id);
-  if (!product) {
-    alert('Product not found.');
-    return;
-  }
-
-  const shop_id = localStorage.getItem("shop_id");
-
-  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
-    method: "POST",
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      action: "updateProduct",
-      shop_id: shop_id,
-      id: id,
-      name: newName,
-      category: product.category || "",
-      stock: Number(product.stock || 0),
-      price: Number(product.price || 0),
-      min_stock: Number(product.min_stock || 0)
-    })
-  })
-  .then(res => res.json())
-  .then(resp => {
-    alert(resp.message || 'Product updated');
-    setTimeout(loadProducts, 700);
-    updateDashboardWidget();
-  })
-  .catch(err => {
-    console.error('Update product error', err);
-    alert('Could not update product. Please try again.');
-  });
-}
-
-// Delete product
-function deleteProduct(id) {
-  const shop_id = localStorage.getItem("shop_id");
-  if (!confirm("Delete this product?")) return;
-
-  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
-    method: "POST",
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      action: "deleteProduct",
-      shop_id: shop_id,
-      id: id
-    })
-  })
-  .then(res => res.json())
-  .then(resp => {
-    alert(resp.message || 'Product deleted');
-    setTimeout(loadProducts, 700);
-    updateDashboardWidget();
-  })
-  .catch(err => {
-    console.error('Delete product error', err);
-    alert('Could not delete product. Please try again.');
-  });
-}
-
-function updateDashboardWidget() {
-  const total = productsCache.length;
-  const low = productsCache.filter(p => Number(p.stock || 0) <= Number(p.min_stock || 0)).length;
-
-  if (document.getElementById('totalProducts')) {
-    document.getElementById('totalProducts').innerText = 'Total Products: ' + total;
-  }
-  if (document.getElementById('lowStock')) {
-    document.getElementById('lowStock').innerText = 'Low Stock Items: ' + low;
-  }
-}
-
-// Initial load
-window.addEventListener("DOMContentLoaded", () => {
-  loadProducts();
-  updateDashboardWidget();
-});
-
-  </script>
+async function loadProducts(){SP.requireSession();try{const data=await SP.post("getProducts");products=Array.isArray(data.products)?data.products:fallback}catch(error){console.warn(error);products=fallback;}render();}
+function openModal(product){document.getElementById("productModal").classList.add("open");document.getElementById("productModalTitle").textContent=product?"Edit product":"Add product";document.getElementById("productId").value=product?.id||"";document.getElementById("productName").value=product?.name||"";document.getElementById("productCategory").value=product?.category||"";document.getElementById("productStock").value=product?.stock??"";document.getElementById("productPrice").value=product?.price??"";document.getElementById("productMinStock").value=product?.min_stock??"";}
+function closeModal(){document.getElementById("productModal").classList.remove("open");}
+window.editProduct=id=>openModal(products.find(p=>String(p.id)===String(id)));
+window.deleteProduct=async id=>{if(!confirm("Delete this product?"))return;try{await SP.post("deleteProduct",{id});products=products.filter(p=>String(p.id)!==String(id));render();SP.toast("Product deleted.");}catch(error){SP.toast("Could not delete the product.","error");}};
+document.getElementById("openProductModal").onclick=()=>openModal();
+document.getElementById("closeProductModal").onclick=closeModal;
+document.getElementById("cancelProductModal").onclick=closeModal;
+document.getElementById("searchQuery").oninput=render;document.getElementById("categoryFilter").onchange=render;document.getElementById("lowStockFilter").onchange=render;
+document.getElementById("productForm").addEventListener("submit",async event=>{event.preventDefault();const id=document.getElementById("productId").value;const payload={id,name:document.getElementById("productName").value.trim(),category:document.getElementById("productCategory").value.trim(),stock:Number(document.getElementById("productStock").value),price:Number(document.getElementById("productPrice").value),min_stock:Number(document.getElementById("productMinStock").value)};try{await SP.post(id?"updateProduct":"addProduct",payload);closeModal();SP.toast(id?"Product updated.":"Product created.");loadProducts();}catch(error){SP.toast("Could not save the product.","error");}});
+window.addEventListener("DOMContentLoaded",loadProducts);
+</script>
 </body>
 </html>
-
-
-
-

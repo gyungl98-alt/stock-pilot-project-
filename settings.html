@@ -1,196 +1,36 @@
-
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Settings - StockPilot</title>
- <style>
- 
- #telegramForm {
-  margin-top: 20px;
-  display: flex;
-  gap: 10px;
-}
-
-#telegramForm input, #telegramForm button {
-  padding: 10px;
-}
-
-#settingsStatus {
-  margin-top: 15px;
-  font-weight: bold;
-  color: green;
-}
-
- 
-/* Reset + Base */
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  display: flex;
-  background: #ecf0f1;
-}
-
-/* Sidebar */
-.sidebar {
-  width: 200px;
-  background: #2c3e50;
-  color: #fff;
-  min-height: 100vh;
-  padding: 20px;
-}
-
-.sidebar h2 {
-  margin: 0 0 20px;
-}
-
-.sidebar ul {
-  list-style: none;
-  padding: 0;
-}
-
-.sidebar ul li {
-  margin: 10px 0;
-}
-
-.sidebar ul li a {
-  color: #fff;
-  text-decoration: none;
-  display: block;
-  padding: 6px;
-  border-radius: 4px;
-}
-
-.sidebar ul li a.active,
-.sidebar ul li a:hover {
-  background: #34495e;
-}
-
-/* Main content */
-.main {
-  flex: 1;
-  padding: 20px;
-}
-
-.main h1 {
-  color: #2c3e50;
-  margin-top: 0;
-}
-
-/* Telegram Settings Form */
-#telegramForm {
-  margin-top: 20px;
-  display: flex;
-  gap: 10px;
-}
-
-#telegramForm input {
-  flex: 1;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-}
-
-#telegramForm button {
-  padding: 10px 15px;
-  background: #3498db;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-#telegramForm button:hover {
-  background: #2980b9;
-}
-
-/* Status message */
-#settingsStatus {
-  margin-top: 15px;
-  font-weight: bold;
-  color: green;
-}
-
-
-  </style>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — StockPilot</title><link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="sidebar">
-    <h2>StockPilot</h2>
-    <ul>
-      <li><a href="dashboard.html">Dashboard</a></li>
-      <li><a href="inventory.html">Inventory</a></li>
-      <li><a href="sales.html">Sales</a></li>
-      <li><a href="subscription.html">Subscription</a></li>
-      <li><a href="settings.html" class="active">Settings</a></li>
-      <li><a href="login.html">Logout</a></li>
-    </ul>
-  </div>
-
-  <div class="main">
-    <h1>Settings</h1>
-
-    <!-- Telegram Settings Form -->
-    <form id="telegramForm">
-      <input type="text" id="telegram_token" placeholder="Telegram Bot Token" required>
-      <input type="text" id="telegram_chat_id" placeholder="Telegram Chat ID" required>
-      <button type="submit">Save Settings</button>
-    </form>
-
-    <div id="settingsStatus"></div>
-  </div>
-
-  <script>
-  // Load existing settings
-function loadSettings() {
-  const shop_id = localStorage.getItem("shop_id");
-
-  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
-    method: "POST",
-    body: JSON.stringify({action:"getSettings", shop_id:shop_id})
-  })
-  .then(res => res.json())
-  .then(data => {
-    if (data.status === "success") {
-      document.getElementById("telegram_token").value = data.settings.telegram_token || "";
-      document.getElementById("telegram_chat_id").value = data.settings.telegram_chat_id || "";
-    }
-  });
-}
-
-// Save settings
-document.getElementById("telegramForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const shop_id = localStorage.getItem("shop_id");
-
-  const data = {
-    action: "saveSettings",
-    shop_id: shop_id,
-    telegram_token: document.getElementById("telegram_token").value,
-    telegram_chat_id: document.getElementById("telegram_chat_id").value
-  };
-
-  fetch("https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec", {
-    method: "POST",
-    body: JSON.stringify(data)
-  })
-  .then(res => res.json())
-  .then(resp => {
-    document.getElementById("settingsStatus").innerText = resp.message;
+<div class="app-shell">
+  <aside class="sidebar"><a class="brand" href="dashboard.html"><span class="brand-mark">SP</span><span class="brand-name">StockPilot</span></a><p class="workspace-label">Workspace</p><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="inventory.html">Inventory</a><a href="sales.html">Sales</a><a href="subscription.html">Subscription</a><a class="active" href="settings.html">Settings</a></nav><div class="sidebar-footer"><div class="user-chip"><div class="avatar">SP</div><div><strong data-shop-name>Store</strong><span>Administrator</span></div><button class="logout" title="Sign out">↗</button></div></div></aside>
+  <main class="main">
+    <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu">☰</button><h1>Settings</h1></div></header>
+    <div class="content">
+      <div class="page-heading"><div><h2>Workspace settings</h2><p>Configure integrations and operational alerts.</p></div></div>
+      <div class="grid-2">
+        <section class="card"><div class="card-header"><h3>Telegram notifications</h3></div><div class="card-body"><form id="settingsForm"><div class="form-grid"><div class="form-group"><label for="telegramToken">Bot token</label><input class="field" type="password" id="telegramToken" placeholder="Bot token"></div><div class="form-group"><label for="telegramChatId">Chat ID</label><input class="field" id="telegramChatId" placeholder="Telegram chat ID"></div></div><div class="form-actions"><button class="button" type="submit">Save settings</button></div></form></div></section>
+        <section class="card"><div class="card-header"><h3>Workspace</h3></div><div class="card-body"><div class="form-grid"><div class="form-group"><label>Business name</label><input class="field" id="shopNameSetting" data-shop-name></div><div class="form-group"><label>Workspace ID</label><input class="field" id="workspaceId" readonly></div></div></div></section>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="app.js"></script>
+<script>
+const SP=window.StockPilot;
+async function loadSettings(){SP.requireSession();document.getElementById("workspaceId").value=SP.shopId()||"Not connected";try{const data=await SP.post("getSettings");if(data.status==="success"){document.getElementById("telegramToken").value=data.settings?.telegram_token||"";document.getElementById("telegramChatId").value=data.settings?.telegram_chat_id||"";}}catch(error){console.warn(error);}}
+document.getElementById("settingsForm").addEventListener("submit",async event=>{event.preventDefault();try{await SP.post("saveSettings",{telegram_token:document.getElementById("telegramToken").value.trim(),telegram_chat_id:document.getElementById("telegramChatId").value.trim()});SP.toast("Settings saved.");}catch(error){SP.toast("Could not save settings.","error");}});
+document.getElementById("shopNameSetting").value=localStorage.getItem("shop_name")||"StockPilot Store";
+document.getElementById("shopNameSetting").addEventListener("change",event=>{
+  localStorage.setItem("shop_name",event.target.value.trim());
+  document.querySelectorAll("[data-shop-name]").forEach(node=>{
+    if (node.tagName !== "INPUT") node.textContent=event.target.value.trim();
   });
 });
-
-// Initial load
-document.addEventListener("DOMContentLoaded", loadSettings);
-
-  
-  </script>
+window.addEventListener("DOMContentLoaded",loadSettings);
+</script>
 </body>
 </html>
-
-
-
-
-
-

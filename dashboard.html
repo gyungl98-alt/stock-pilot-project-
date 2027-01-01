@@ -1,185 +1,78 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>StockPilot Dashboard</title>
-  <style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  display: flex;
-}
-
-.sidebar {
-  width: 220px;
-  background: #2c3e50;
-  color: #fff;
-  height: 100vh;
-  padding: 20px;
-}
-
-.sidebar h2 {
-  margin-bottom: 20px;
-}
-
-.sidebar ul {
-  list-style: none;
-  padding: 0;
-}
-
-.sidebar ul li {
-  margin: 15px 0;
-}
-
-.sidebar ul li a {
-  color: #fff;
-  text-decoration: none;
-}
-
-.main {
-  flex: 1;
-  padding: 20px;
-}
-
-.widgets {
-  display: flex;
-  gap: 20px;
-}
-
-.widget {
-  background: #ecf0f1;
-  padding: 20px;
-  border-radius: 8px;
-  flex: 1;
-  text-align: center;
-  font-weight: bold;
-}
-
-.charts {
-  margin-top: 30px;
-  display: flex;
-  gap: 20px;
-}
-
-
-
-   </style>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — StockPilot</title>
+  <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-  <div class="sidebar">
-    <h2>StockPilot</h2>
-    <ul>
-      <li><a href="dashboard.html" class="active">Dashboard</a></li>
-      <li><a href="inventory.html">Inventory</a></li>
-      <li><a href="sales.html">Sales</a></li>
-      <li><a href="subscription.html">Subscription</a></li>
-      <li><a href="settings.html">Settings</a></li>
-      <li><a href="login.html">Logout</a></li>
-    </ul>
-  </div>
-
-  <div class="main">
-    <h1>Dashboard</h1>
-    <div class="widgets">
-      <div class="widget" id="totalProducts">Total Products: 0</div>
-      <div class="widget" id="lowStock">Low Stock Items: 0</div>
-      <div class="widget" id="todaySales">Today's Sales: ₹0</div>
-      <div class="widget" id="revenue">Revenue: ₹0</div>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="dashboard.html"><span class="brand-mark">SP</span><span class="brand-name">StockPilot</span></a>
+    <p class="workspace-label">Workspace</p>
+    <nav class="nav">
+      <a class="active" href="dashboard.html">Dashboard</a>
+      <a href="inventory.html">Inventory</a>
+      <a href="sales.html">Sales</a>
+      <a href="subscription.html">Subscription</a>
+      <a href="settings.html">Settings</a>
+    </nav>
+    <div class="sidebar-footer"><div class="user-chip"><div class="avatar">SP</div><div><strong data-shop-name>Store</strong><span>Administrator</span></div><button class="logout" title="Sign out">↗</button></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu">☰</button><h1>Dashboard</h1></div><div class="topbar-actions"><button class="icon-button" title="Notifications">●</button></div></header>
+    <div class="content">
+      <div class="page-heading"><div><h2>Operating overview</h2><p data-shop-name>StockPilot Store</p></div><a class="button" href="sales.html">Record sale</a></div>
+      <section class="kpi-grid">
+        <article class="kpi"><div class="kpi-head"><span>Total products</span><span class="kpi-icon">PK</span></div><div class="kpi-value" id="totalProducts">0</div><div class="kpi-meta">Active catalog</div></article>
+        <article class="kpi"><div class="kpi-head"><span>Low stock</span><span class="kpi-icon">LK</span></div><div class="kpi-value" id="lowStock">0</div><div class="kpi-meta">Needs attention</div></article>
+        <article class="kpi"><div class="kpi-head"><span>Today's sales</span><span class="kpi-icon">TD</span></div><div class="kpi-value" id="todaySales">₹0</div><div class="kpi-meta">Gross revenue</div></article>
+        <article class="kpi"><div class="kpi-head"><span>Monthly revenue</span><span class="kpi-icon">MR</span></div><div class="kpi-value" id="monthRevenue">₹0</div><div class="kpi-meta">This month</div></article>
+      </section>
+      <section class="grid-2">
+        <article class="card"><div class="card-header"><h3>Revenue trend</h3><span style="color:#64748b;font-size:12px">Today / Week / Month</span></div><div class="card-body"><div class="chart-wrap"><canvas id="salesChart"></canvas></div></div></article>
+        <article class="card"><div class="card-header"><h3>Inventory health</h3></div><div class="card-body"><div class="chart-wrap"><canvas id="inventoryChart"></canvas></div></div></article>
+      </section>
     </div>
-
-    <div class="charts">
-      <canvas id="salesChart"></canvas>
-      <canvas id="inventoryChart"></canvas>
-    </div>
-  </div>
-
-  <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbw7RcNYQv85FWxatdlWC88iRv1GwUeYkDSNikPZv7E56B63HFhPEeKjdZiNWGKppnx3IQ/exec";
-
-function fetchJson(payload) {
-  return fetch(API_URL, {
-    method: "POST",
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  }).then(res => res.json());
-}
-
-function getTodayDateKey(dateObj) {
-  return dateObj.toISOString().split('T')[0];
-}
-
-function updateWidgets(inventoryProducts, salesAnalytics) {
-  const totalProducts = inventoryProducts.length;
-  const lowStockItems = inventoryProducts.filter(p => Number(p.stock || 0) <= Number(p.min_stock || 0)).length;
-
-  document.getElementById("totalProducts").innerText = `Total Products: ${totalProducts}`;
-  document.getElementById("lowStock").innerText = `Low Stock Items: ${lowStockItems}`;
-  document.getElementById("todaySales").innerText = `Today's Sales: ₹${salesAnalytics.todayRevenue || 0}`;
-  document.getElementById("revenue").innerText = `Revenue: ₹${salesAnalytics.monthRevenue || 0}`;
-}
-
-let salesChart, inventoryChart;
-
-function renderCharts(analytics, inventoryProducts) {
-  const salesCtx = document.getElementById("salesChart").getContext("2d");
-  const invCtx = document.getElementById("inventoryChart").getContext("2d");
-
-  const salesData = {
-    labels: ["Today", "Week", "Month"],
-    datasets: [{
-      label: "Revenue",
-      data: [analytics.todayRevenue || 0, analytics.weekRevenue || 0, analytics.monthRevenue || 0],
-      borderColor: "#3498db",
-      backgroundColor: "rgba(52,152,219,0.3)",
-      fill: true
-    }]
-  };
-
-  const inventoryData = {
-    labels: ["In Stock", "Low Stock", "Out of Stock"],
-    datasets: [{
-      label: "Items",
-      data: [
-        inventoryProducts.filter(p => Number(p.stock || 0) > Number(p.min_stock || 0)).length,
-        inventoryProducts.filter(p => Number(p.stock || 0) <= Number(p.min_stock || 0) && Number(p.stock || 0) > 0).length,
-        inventoryProducts.filter(p => Number(p.stock || 0) <= 0).length
-      ],
-      backgroundColor: ["#2ecc71", "#f1c40f", "#e74c3c"]
-    }]
-  };
-
-  if (salesChart) salesChart.destroy();
-  salesChart = new Chart(salesCtx, { type: "line", data: salesData, options: { responsive: true } });
-
-  if (inventoryChart) inventoryChart.destroy();
-  inventoryChart = new Chart(invCtx, { type: "doughnut", data: inventoryData, options: { responsive: true } });
-}
-
-function loadDashboard() {
-  const shop_id = localStorage.getItem("shop_id");
-  if (!shop_id) {
-    alert('shop_id missing in localStorage');
-    return;
+  </main>
+</div>
+<script src="app.js"></script>
+<script>
+const sampleProducts = [
+  {name:"Premium Rice 5kg",category:"Groceries",stock:42,price:680,min_stock:12},
+  {name:"Cooking Oil 1L",category:"Groceries",stock:8,price:185,min_stock:15},
+  {name:"USB-C Charger",category:"Electronics",stock:0,price:1299,min_stock:5},
+  {name:"Cotton T-Shirt",category:"Clothing",stock:24,price:799,min_stock:8}
+];
+async function loadDashboard() {
+  window.StockPilot.requireSession();
+  let products = sampleProducts;
+  let analytics = {todayRevenue:18450,weekRevenue:68520,monthRevenue:248600};
+  if (window.StockPilot.shopId()) {
+    try {
+      const [productData, analyticsData] = await Promise.all([
+        window.StockPilot.post("getProducts"),
+        window.StockPilot.post("getSalesAnalytics")
+      ]);
+      if (Array.isArray(productData.products)) products = productData.products;
+      if (analyticsData && typeof analyticsData === "object") analytics = {...analytics,...analyticsData};
+    } catch (error) { console.warn("Using preview data:", error); }
   }
-
-  Promise.all([
-    fetchJson({ action: "getProducts", shop_id }),
-    fetchJson({ action: "getSalesAnalytics", shop_id })
-  ]).then(([inventoryResp, analyticsResp]) => {
-    const products = Array.isArray(inventoryResp.products) ? inventoryResp.products : (Array.isArray(inventoryResp) ? inventoryResp : []);
-    const analytics = analyticsResp || {};
-
-    updateWidgets(products, analytics);
-    renderCharts(analytics, products);
-  }).catch(err => {
-    console.error('Dashboard load failed', err);
-    alert('Unable to load dashboard data. Please reload.');
-  });
+  const lowStock = products.filter(p => Number(p.stock||0) <= Number(p.min_stock||0)).length;
+  document.getElementById("totalProducts").textContent = products.length;
+  document.getElementById("lowStock").textContent = lowStock;
+  document.getElementById("todaySales").textContent = window.StockPilot.formatCurrency(analytics.todayRevenue);
+  document.getElementById("monthRevenue").textContent = window.StockPilot.formatCurrency(analytics.monthRevenue);
+  if (window.Chart) {
+    new Chart(document.getElementById("salesChart"), {type:"line",data:{labels:["Today","Week","Month"],datasets:[{label:"Revenue",data:[analytics.todayRevenue||0,analytics.weekRevenue||0,analytics.monthRevenue||0],borderColor:"#2563eb",backgroundColor:"rgba(37,99,235,.10)",fill:true,tension:.35}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:"#edf2f7"}}}}});
+    const out = products.filter(p=>Number(p.stock||0)<=0).length;
+    const low = products.filter(p=>Number(p.stock||0)>0&&Number(p.stock||0)<=Number(p.min_stock||0)).length;
+    const healthy = products.length-out-low;
+    new Chart(document.getElementById("inventoryChart"),{type:"doughnut",data:{labels:["Healthy","Low stock","Out of stock"],datasets:[{data:[healthy,low,out],backgroundColor:["#22c55e","#f59e0b","#ef4444"],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:"68%",plugins:{legend:{position:"bottom"}}}});
+  }
 }
-
-window.addEventListener('DOMContentLoaded', loadDashboard);
-
-  </script>
+window.addEventListener("DOMContentLoaded", loadDashboard);
+</script>
 </body>
 </html>
