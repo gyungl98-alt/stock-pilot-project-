@@ -10,17 +10,60 @@
   <main class="main">
     <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu">☰</button><h1>Admin console</h1></div></header>
     <div class="content">
-      <div class="page-heading"><div><h2>Platform operations</h2><p>Review workspaces and payment requests.</p></div></div>
-      <section class="card" style="margin-bottom:18px"><div class="card-header"><h3>All workspaces</h3></div><div class="table-wrap"><table><thead><tr><th>Shop ID</th><th>Shop name</th><th>Owner email</th><th>Created</th></tr></thead><tbody id="shopsBody"></tbody></table></div></section>
-      <section class="card"><div class="card-header"><h3>Payment requests</h3></div><div class="table-wrap"><table><thead><tr><th>Payment</th><th>Workspace</th><th>Transaction</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="paymentsBody"></tbody></table></div></section>
+      <div class="page-heading"><div><h2>Platform operations</h2><p>Review workspaces and payment requests.</p></div><button class="button secondary" id="refreshAdmin">↻ Refresh data</button></div>
+      <div class="card" style="padding:12px 16px;margin-bottom:18px;color:var(--muted);font-size:12px">Admin operations must be authorized by the backend. This static page is an interface, not an access-control boundary.</div>
+      <section class="kpi-grid">
+        <article class="kpi"><div class="kpi-head"><span>Total workspaces</span><span class="kpi-icon">WS</span></div><div class="kpi-value" id="workspaceCount">—</div></article>
+        <article class="kpi"><div class="kpi-head"><span>Payment requests</span><span class="kpi-icon">PY</span></div><div class="kpi-value" id="paymentCount">—</div></article>
+        <article class="kpi"><div class="kpi-head"><span>Pending review</span><span class="kpi-icon">!</span></div><div class="kpi-value" id="pendingCount">—</div></article>
+        <article class="kpi"><div class="kpi-head"><span>Approved payments</span><span class="kpi-icon">OK</span></div><div class="kpi-value" id="approvedCount">—</div></article>
+      </section>
+      <section class="card" style="margin-bottom:18px">
+        <div class="card-header"><h3>All workspaces</h3><div style="display:flex;gap:8px;align-items:center"><input class="field search-field" id="shopSearch" placeholder="Search workspaces"><button class="button secondary" id="exportShops">Export CSV</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Shop ID</th><th>Shop name</th><th>Owner email</th><th>Created</th></tr></thead><tbody id="shopsBody"></tbody></table></div>
+      </section>
+      <section class="card">
+        <div class="card-header"><h3>Payment requests</h3><div style="display:flex;gap:8px;align-items:center"><select class="field" id="paymentFilter" style="max-width:170px"><option value="">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option></select><button class="button secondary" id="exportPayments">Export CSV</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Payment</th><th>Workspace</th><th>Transaction</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="paymentsBody"></tbody></table></div>
+      </section>
     </div>
   </main>
 </div>
 <script src="app.js"></script>
 <script>
 const SP=window.StockPilot;
-async function loadAdmin(){try{const [shops,payments]=await Promise.all([SP.post("getAllShops"),SP.post("getAllPayments")]);document.getElementById("shopsBody").innerHTML=(shops.shops||[]).map(s=>`<tr><td>${SP.escapeHtml(s.shop_id)}</td><td><strong>${SP.escapeHtml(s.shop_name)}</strong></td><td>${SP.escapeHtml(s.owner_email)}</td><td>${SP.formatDate(s.created_date)}</td></tr>`).join("")||'<tr><td colspan="4"><div class="empty">No workspaces found.</div></td></tr>';document.getElementById("paymentsBody").innerHTML=(payments.payments||[]).map(p=>`<tr><td>${SP.escapeHtml(p.id)}</td><td>${SP.escapeHtml(p.shop_id)}</td><td>${SP.escapeHtml(p.transaction_id)}</td><td>${SP.formatCurrency(p.amount)}</td><td><span class="status ${p.status==="pending"?"warning":""}">${SP.escapeHtml(p.status)}</span></td><td>${p.status==="pending"?`<button class="button" onclick="approvePayment('${SP.escapeHtml(p.id)}','${SP.escapeHtml(p.shop_id)}')">Approve</button>`:"—"}</td></tr>`).join("")||'<tr><td colspan="6"><div class="empty">No payment requests.</div></td></tr>'; }catch(error){SP.toast("Unable to load admin data.","error");}}
+let shops=[],payments=[];
+function renderAdmin(){
+  const query=document.getElementById("shopSearch").value.trim().toLowerCase();
+  const shopRows=shops.filter(s=>[s.shop_id,s.shop_name,s.owner_email].some(v=>String(v||"").toLowerCase().includes(query)));
+  document.getElementById("shopsBody").innerHTML=shopRows.map(s=>`<tr><td>${SP.escapeHtml(s.shop_id)}</td><td><strong>${SP.escapeHtml(s.shop_name)}</strong></td><td>${SP.escapeHtml(s.owner_email)}</td><td>${SP.formatDate(s.created_date)}</td></tr>`).join("")||'<tr><td colspan="4"><div class="empty">No matching workspaces.</div></td></tr>';
+  const status=document.getElementById("paymentFilter").value;
+  const paymentRows=payments.filter(p=>!status||String(p.status).toLowerCase()===status);
+  document.getElementById("paymentsBody").innerHTML=paymentRows.map(p=>`<tr><td>${SP.escapeHtml(p.id)}</td><td>${SP.escapeHtml(p.shop_id)}</td><td>${SP.escapeHtml(p.transaction_id)}</td><td>${SP.formatCurrency(p.amount)}</td><td><span class="status ${p.status==="pending"?"warning":""}">${SP.escapeHtml(p.status)}</span></td><td>${p.status==="pending"?`<button class="button" onclick="approvePayment('${SP.escapeHtml(p.id)}','${SP.escapeHtml(p.shop_id)}')">Approve</button>`:"—"}</td></tr>`).join("")||'<tr><td colspan="6"><div class="empty">No payment requests match this filter.</div></td></tr>';
+}
+function exportCsv(name,rows){
+  const contents=rows.map(row=>row.map(value=>`"${String(value??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob([contents],{type:"text/csv;charset=utf-8"}));
+  const link=document.createElement("a");link.href=url;link.download=name;link.click();URL.revokeObjectURL(url);
+}
+async function loadAdmin(){
+  try{
+    const [shopsResponse,paymentsResponse]=await Promise.all([SP.post("getAllShops"),SP.post("getAllPayments")]);
+    shops=Array.isArray(shopsResponse.shops)?shopsResponse.shops:[];
+    payments=Array.isArray(paymentsResponse.payments)?paymentsResponse.payments:[];
+    document.getElementById("workspaceCount").textContent=shops.length;
+    document.getElementById("paymentCount").textContent=payments.length;
+    document.getElementById("pendingCount").textContent=payments.filter(p=>p.status==="pending").length;
+    document.getElementById("approvedCount").textContent=payments.filter(p=>p.status==="approved").length;
+    renderAdmin();
+  }catch(error){SP.toast("Unable to load admin data.","error");}
+}
 window.approvePayment=async(id,shop)=>{try{await SP.post("approvePayment",{payment_id:id,shop_id:shop});SP.toast("Payment approved.");loadAdmin();}catch(error){SP.toast("Could not approve payment.","error");}};
+document.getElementById("shopSearch").addEventListener("input",renderAdmin);
+document.getElementById("paymentFilter").addEventListener("change",renderAdmin);
+document.getElementById("refreshAdmin").addEventListener("click",loadAdmin);
+document.getElementById("exportShops").addEventListener("click",()=>exportCsv("stockpilot-workspaces.csv",[["Shop ID","Shop name","Owner email","Created"],...shops.map(s=>[s.shop_id,s.shop_name,s.owner_email,s.created_date])]));
+document.getElementById("exportPayments").addEventListener("click",()=>exportCsv("stockpilot-payments.csv",[["Payment ID","Workspace ID","Transaction ID","Amount","Status"],...payments.map(p=>[p.id,p.shop_id,p.transaction_id,p.amount,p.status])]));
 window.addEventListener("DOMContentLoaded",loadAdmin);
 </script>
 </body>

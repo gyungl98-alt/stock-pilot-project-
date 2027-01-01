@@ -15,7 +15,7 @@
   <main class="main">
     <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu">☰</button><h1>Inventory</h1></div><div class="topbar-actions"><button class="icon-button">⌕</button></div></header>
     <div class="content">
-      <div class="page-heading"><div><h2>Product catalog</h2><p>Manage stock levels and product details.</p></div><button class="button" id="openProductModal">+ Add product</button></div>
+      <div class="page-heading"><div><h2>Product catalog</h2><p>Manage stock levels and product details.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="button secondary" id="exportInventory">Export CSV</button><button class="button" id="openProductModal">+ Add product</button></div></div>
       <section class="card">
         <div class="card-header"><div class="toolbar" style="width:100%;margin:0"><div class="filters"><input class="field search-field" id="searchQuery" placeholder="Search products..."><select class="field" id="categoryFilter" style="max-width:180px"><option value="">All categories</option><option>Groceries</option><option>Electronics</option><option>Clothing</option><option>Food</option></select></div><label style="display:flex;align-items:center;gap:7px;color:#64748b;font-size:12px"><input type="checkbox" id="lowStockFilter"> Low stock only</label></div></div>
         <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Price</th><th>Threshold</th><th>Status</th><th>Actions</th></tr></thead><tbody id="productsBody"></tbody></table></div>
@@ -48,6 +48,16 @@ function closeModal(){document.getElementById("productModal").classList.remove("
 window.editProduct=id=>openModal(products.find(p=>String(p.id)===String(id)));
 window.deleteProduct=async id=>{if(!confirm("Delete this product?"))return;try{await SP.post("deleteProduct",{id});products=products.filter(p=>String(p.id)!==String(id));render();SP.toast("Product deleted.");}catch(error){SP.toast("Could not delete the product.","error");}};
 document.getElementById("openProductModal").onclick=()=>openModal();
+document.getElementById("exportInventory").onclick=()=>{
+  const rows=[["Product ID","Name","Category","Stock","Price","Minimum stock"],...products.map(p=>[p.id||"",p.name||"",p.category||"",p.stock||0,p.price||0,p.min_stock||0])];
+  const csv=rows.map(row=>row.map(value=>`"${String(value).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  link.download="stockpilot-inventory.csv";
+  link.click();
+  URL.revokeObjectURL(link.href);
+  SP.toast("Inventory exported.");
+};
 document.getElementById("closeProductModal").onclick=closeModal;
 document.getElementById("cancelProductModal").onclick=closeModal;
 document.getElementById("searchQuery").oninput=render;document.getElementById("categoryFilter").onchange=render;document.getElementById("lowStockFilter").onchange=render;

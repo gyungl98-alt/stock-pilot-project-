@@ -21,7 +21,7 @@
     <div class="sidebar-footer"><div class="user-chip"><div class="avatar">SP</div><div><strong data-shop-name>Store</strong><span>Administrator</span></div><button class="logout" title="Sign out">↗</button></div></div>
   </aside>
   <main class="main">
-    <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu">☰</button><h1>Dashboard</h1></div><div class="topbar-actions"><button class="icon-button" title="Notifications">●</button></div></header>
+    <header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu">☰</button><h1>Dashboard</h1></div><div class="topbar-actions"><button class="icon-button" id="refreshDashboard" title="Refresh dashboard" aria-label="Refresh dashboard">↻</button></div></header>
     <div class="content">
       <div class="page-heading"><div><h2>Operating overview</h2><p data-shop-name>StockPilot Store</p></div><a class="button" href="sales.html">Record sale</a></div>
       <section class="kpi-grid">
@@ -65,13 +65,16 @@ async function loadDashboard() {
   document.getElementById("todaySales").textContent = window.StockPilot.formatCurrency(analytics.todayRevenue);
   document.getElementById("monthRevenue").textContent = window.StockPilot.formatCurrency(analytics.monthRevenue);
   if (window.Chart) {
-    new Chart(document.getElementById("salesChart"), {type:"line",data:{labels:["Today","Week","Month"],datasets:[{label:"Revenue",data:[analytics.todayRevenue||0,analytics.weekRevenue||0,analytics.monthRevenue||0],borderColor:"#2563eb",backgroundColor:"rgba(37,99,235,.10)",fill:true,tension:.35}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:"#edf2f7"}}}}});
+    if (window.salesChart) window.salesChart.destroy();
+    if (window.inventoryChart) window.inventoryChart.destroy();
+    window.salesChart = new Chart(document.getElementById("salesChart"), {type:"line",data:{labels:["Today","Week","Month"],datasets:[{label:"Revenue",data:[analytics.todayRevenue||0,analytics.weekRevenue||0,analytics.monthRevenue||0],borderColor:"#2563eb",backgroundColor:"rgba(37,99,235,.10)",fill:true,tension:.35}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:"#edf2f7"}}}}});
     const out = products.filter(p=>Number(p.stock||0)<=0).length;
     const low = products.filter(p=>Number(p.stock||0)>0&&Number(p.stock||0)<=Number(p.min_stock||0)).length;
     const healthy = products.length-out-low;
-    new Chart(document.getElementById("inventoryChart"),{type:"doughnut",data:{labels:["Healthy","Low stock","Out of stock"],datasets:[{data:[healthy,low,out],backgroundColor:["#22c55e","#f59e0b","#ef4444"],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:"68%",plugins:{legend:{position:"bottom"}}}});
+    window.inventoryChart = new Chart(document.getElementById("inventoryChart"),{type:"doughnut",data:{labels:["Healthy","Low stock","Out of stock"],datasets:[{data:[healthy,low,out],backgroundColor:["#22c55e","#f59e0b","#ef4444"],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:"68%",plugins:{legend:{position:"bottom"}}}});
   }
 }
+document.getElementById("refreshDashboard").addEventListener("click",()=>loadDashboard());
 window.addEventListener("DOMContentLoaded", loadDashboard);
 </script>
 </body>
