@@ -19,7 +19,7 @@
         <article class="kpi"><div class="kpi-head"><span>Transactions</span><span class="kpi-icon">TX</span></div><div class="kpi-value" id="transactionCount">0</div></article>
       </section>
       <section class="grid-2">
-        <article class="card"><div class="card-header"><h3>Sales history</h3></div><div class="table-wrap"><table><thead><tr><th>Sale</th><th>Product</th><th>Quantity</th><th>Amount</th><th>Date</th></tr></thead><tbody id="salesBody"></tbody></table></div></article>
+        <article class="card"><div class="card-header sales-tools"><h3>Sales history</h3><div class="sales-filters"><input class="field" id="salesSearch" placeholder="Search sales"><input class="field" id="salesFrom" type="date" aria-label="Sales from date"><input class="field" id="salesTo" type="date" aria-label="Sales to date"><button class="button secondary" id="exportSales">Export CSV</button></div></div><div class="table-wrap"><table><thead><tr><th>Sale</th><th>Product</th><th>Quantity</th><th>Amount</th><th>Date</th></tr></thead><tbody id="salesBody"></tbody></table></div></article>
         <article class="card"><div class="card-header"><h3>Revenue overview</h3></div><div class="card-body"><div class="chart-wrap"><canvas id="salesChart"></canvas></div></div></article>
       </section>
     </div>
@@ -31,6 +31,20 @@
 const SP=window.StockPilot;
 const fallbackSales=[{id:"SP-S1001",product_id:"Premium Rice 5kg",quantity:2,amount:1360,date:new Date().toISOString()},{id:"SP-S1002",product_id:"Cotton T-Shirt",quantity:1,amount:799,date:new Date(Date.now()-86400000).toISOString()}];
 let sales=fallbackSales;
+let filteredSales=sales;
+let salesChart;
+function renderSales(){
+  const query=document.getElementById("salesSearch").value.trim().toLowerCase();
+  const from=document.getElementById("salesFrom").value;
+  const to=document.getElementById("salesTo").value;
+  filteredSales=sales.filter(s=>{
+    const haystack=[s.id,s.product_id,s.amount].join(" ").toLowerCase();
+    const date=new Date(s.date);
+    const day=Number.isNaN(date.getTime())?"":[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+    return (!query||haystack.includes(query))&&(!from||day>=from)&&(!to||day<=to);
+  });
+  document.getElementById("salesBody").innerHTML=filteredSales.length?filteredSales.map(s=>`<tr><td><strong>${SP.escapeHtml(s.id||"—")}</strong></td><td>${SP.escapeHtml(s.product_id||"—")}</td><td>${Number(s.quantity||0)}</td><td>${SP.formatCurrency(s.amount)}</td><td>${SP.formatDate(s.date)}</td></tr>`).join(""):'<tr><td colspan="5"><div class="empty">No sales match these filters.</div></td></tr>';
+}
 async function loadSales(){
   SP.requireSession();
   let analytics={todayRevenue:18450,weekRevenue:68520,monthRevenue:248600};
@@ -39,11 +53,18 @@ async function loadSales(){
   document.getElementById("weekRevenue").textContent=SP.formatCurrency(analytics.weekRevenue);
   document.getElementById("monthRevenue").textContent=SP.formatCurrency(analytics.monthRevenue);
   document.getElementById("transactionCount").textContent=sales.length;
-  document.getElementById("salesBody").innerHTML=sales.length?sales.map(s=>`<tr><td><strong>${SP.escapeHtml(s.id||"—")}</strong></td><td>${SP.escapeHtml(s.product_id||"—")}</td><td>${Number(s.quantity||0)}</td><td>${SP.formatCurrency(s.amount)}</td><td>${SP.formatDate(s.date)}</td></tr>`).join(""):'<tr><td colspan="5"><div class="empty">No sales recorded.</div></td></tr>';
-  if(window.Chart)new Chart(document.getElementById("salesChart"),{type:"bar",data:{labels:["Today","Week","Month"],datasets:[{label:"Revenue",data:[analytics.todayRevenue||0,analytics.weekRevenue||0,analytics.monthRevenue||0],backgroundColor:["#60a5fa","#2563eb","#1e40af"],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:"#edf2f7"}}}}});
+  renderSales();
+  if(window.Chart){if(salesChart)salesChart.destroy();salesChart=new Chart(document.getElementById("salesChart"),{type:"bar",data:{labels:["Today","Week","Month"],datasets:[{label:"Revenue",data:[analytics.todayRevenue||0,analytics.weekRevenue||0,analytics.monthRevenue||0],backgroundColor:["#60a5fa","#2563eb","#1e40af"],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:"#edf2f7"}}}}});}
 }
 function openModal(){document.getElementById("saleModal").classList.add("open");}function closeModal(){document.getElementById("saleModal").classList.remove("open");}
 document.getElementById("openSaleModal").onclick=openModal;document.getElementById("closeSaleModal").onclick=closeModal;document.getElementById("cancelSaleModal").onclick=closeModal;
+["salesSearch","salesFrom","salesTo"].forEach(id=>document.getElementById(id).addEventListener("input",renderSales));
+document.getElementById("exportSales").addEventListener("click",()=>{
+  const rows=[["Sale ID","Product ID","Quantity","Amount","Date"],...filteredSales.map(s=>[s.id||"",s.product_id||"",s.quantity||0,s.amount||0,s.date||""])];
+  const csv=rows.map(row=>row.map(value=>`"${String(value).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  const link=document.createElement("a");link.href=url;link.download="stockpilot-sales.csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 document.getElementById("saleForm").onsubmit=async event=>{event.preventDefault();const productId=document.getElementById("productId").value.trim(),quantity=Number(document.getElementById("saleQuantity").value),price=Number(document.getElementById("salePrice").value);try{await SP.post("recordSale",{product_id:productId,quantity,price,amount:quantity*price});closeModal();SP.toast("Sale recorded successfully.");loadSales();}catch(error){SP.toast("Could not record the sale.","error");}};
 window.addEventListener("DOMContentLoaded",loadSales);
 </script>

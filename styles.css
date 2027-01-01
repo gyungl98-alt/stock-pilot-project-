@@ -87,6 +87,10 @@ a { color: inherit; }
 .chart-wrap { height:260px; }
 
 .toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.sales-tools { align-items:center; gap:12px; flex-wrap:wrap; }
+.sales-filters { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.sales-filters .field { width:auto; min-width:145px; }
+.sales-filters #salesSearch { min-width:190px; }
 .filters { display:flex; gap:8px; flex:1; }
 .field { width:100%; min-height:40px; padding:9px 11px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:var(--ink); outline:none; }
 .field:focus { border-color:#93b4fa; box-shadow:0 0 0 3px rgba(37,99,235,.10); }
@@ -207,6 +211,9 @@ tbody tr:hover { background:#f8fafc; }
   .hero-copy h1 { font-size:38px; }
   .hero-actions { flex-direction:column; }
   .theme-toggle { min-height:36px; padding:0 9px; }
+  .sales-filters { width:100%; }
+  .sales-filters .field,
+  .sales-filters #salesSearch { flex:1 1 100%; width:100%; min-width:0; max-width:none; }
 }
 
 body.dark-mode {

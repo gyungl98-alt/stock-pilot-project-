@@ -12,20 +12,84 @@
     <div class="content">
       <div class="page-heading"><div><h2>Plans and billing</h2><p id="currentPlan">Manage your StockPilot subscription.</p></div></div>
       <section class="plan-grid">
-        <article class="plan"><h3>Starter</h3><div class="plan-price">₹499 <span>/ 2 months</span></div><ul><li>Up to 500 products</li><li>Sales management</li><li>Email support</li></ul><button class="button secondary" onclick="selectPlan('Starter',499)">Choose Starter</button></article>
-        <article class="plan featured"><h3>Growth</h3><div class="plan-price">₹699 <span>/ 6 months</span></div><ul><li>Up to 2,500 products</li><li>Advanced analytics</li><li>Telegram alerts</li></ul><button class="button" onclick="selectPlan('Growth',699)">Choose Growth</button></article>
-        <article class="plan"><h3>Pro</h3><div class="plan-price">₹999 <span>/ 12 months</span></div><ul><li>Unlimited products</li><li>Priority support</li><li>All integrations</li></ul><button class="button secondary" onclick="selectPlan('Pro',999)">Choose Pro</button></article>
+        <article class="plan"><h3>Starter</h3><div class="plan-price">₹499 <span>/ 2 months</span></div><ul><li>Up to 500 products</li><li>Sales management</li><li>Email support</li></ul><button class="button secondary" onclick="selectPlan('Starter')">Choose Starter</button></article>
+        <article class="plan featured"><h3>Growth</h3><div class="plan-price">₹699 <span>/ 6 months</span></div><ul><li>Up to 2,500 products</li><li>Advanced analytics</li><li>Telegram alerts</li></ul><button class="button" onclick="selectPlan('Growth')">Choose Growth</button></article>
+        <article class="plan"><h3>Pro</h3><div class="plan-price">₹999 <span>/ 12 months</span></div><ul><li>Unlimited products</li><li>Priority support</li><li>All integrations</li></ul><button class="button secondary" onclick="selectPlan('Pro')">Choose Pro</button></article>
       </section>
-      <section class="card" id="paymentSection" style="display:none;margin-top:18px"><div class="card-header"><h3>Complete payment</h3></div><div class="card-body"><div id="paymentDetails"></div><div class="form-grid" style="margin-top:14px"><div class="form-group"><label for="transactionId">UPI transaction ID</label><input class="field" id="transactionId" placeholder="Enter transaction reference"></div></div><div class="form-actions"><button class="button" id="submitPayment">Submit for verification</button></div></div></section>
+      <section class="card" id="paymentSection" style="display:none;margin-top:18px"><div class="card-header"><h3>Complete payment</h3></div><div class="card-body"><div id="paymentDetails"></div><div id="paymentStatus" role="status" style="margin-top:12px;color:var(--muted);font-size:13px"></div><div class="form-grid" style="margin-top:14px"><div class="form-group"><label for="transactionId">UPI transaction ID</label><input class="field" id="transactionId" minlength="6" maxlength="100" autocomplete="off" placeholder="Enter transaction reference" required></div></div><div class="form-actions"><button class="button" id="submitPayment" disabled>Submit for verification</button></div></div></section>
     </div>
   </main>
 </div>
 <script src="app.js"></script>
 <script>
-const SP=window.StockPilot;let selected={};
-async function loadSubscription(){SP.requireSession();try{const data=await SP.post("checkSubscription");document.getElementById("currentPlan").textContent=data.status==="active"?`Current plan: ${data.plan} · Expires ${SP.formatDate(data.expiry)}`:"No active subscription. Choose a plan to continue.";}catch(error){document.getElementById("currentPlan").textContent="Unable to verify your current plan."}}
-async function selectPlan(plan,amount){selected={plan,amount};const section=document.getElementById("paymentSection");section.style.display="block";document.getElementById("paymentDetails").innerHTML=`<strong>${SP.escapeHtml(plan)} plan</strong><span style="color:#64748b;margin-left:8px">${SP.formatCurrency(amount)}</span>`;try{const data=await SP.post("createPaymentLink",{plan});if(data.link)document.getElementById("paymentDetails").insertAdjacentHTML("beforeend",` · <a style="color:#2563eb;font-weight:700" href="${SP.escapeHtml(data.link)}" target="_blank" rel="noopener">Open UPI payment</a>`);}catch(error){console.warn(error);}}
-document.getElementById("submitPayment").addEventListener("click",async()=>{const transactionId=document.getElementById("transactionId").value.trim();if(!transactionId){SP.toast("Enter a transaction ID.","error");return;}try{await SP.post("verifyPayment",{transaction_id:transactionId,amount:selected.amount,plan:selected.plan});SP.toast("Payment submitted for verification.");loadSubscription();}catch(error){SP.toast("Could not submit payment.","error");}});
+const SP=window.StockPilot;
+let selectedPayment=null;
+const planDisplayPrices={Starter:499,Growth:699,Pro:999};
+function paymentLink(value){
+  if(typeof value!=="string"||!value.trim())return null;
+  try{
+    const url=new URL(value.trim(),location.href);
+    if(url.protocol==="https:"||url.protocol==="upi:")return url.href;
+  }catch(error){return null;}
+  return null;
+}
+async function loadSubscription(){
+  SP.requireSession();
+  try{
+    const data=await SP.post("checkSubscription");
+    document.getElementById("currentPlan").textContent=data.status==="active"?`Current plan: ${data.plan} · Expires ${SP.formatDate(data.expiry)}`:"No active subscription. Choose a plan to continue.";
+  }catch(error){document.getElementById("currentPlan").textContent="Unable to verify your current plan.";}
+}
+async function selectPlan(plan){
+  const section=document.getElementById("paymentSection");
+  const details=document.getElementById("paymentDetails");
+  const status=document.getElementById("paymentStatus");
+  const submit=document.getElementById("submitPayment");
+  section.style.display="block";
+  details.textContent=`${plan} plan · Loading price from billing service…`;
+  status.textContent="";
+  submit.disabled=true;
+  selectedPayment=null;
+  try{
+    const data=await SP.post("createPaymentLink",{plan});
+    const amount=Number(data.amount);
+    const link=paymentLink(data.link||data.payment_url);
+    if(!Number.isFinite(amount)||amount<=0||!link)throw new Error("Billing service returned an invalid amount or payment link.");
+    selectedPayment={plan,amount,paymentId:data.payment_id||data.order_id||""};
+    details.replaceChildren();
+    const price=document.createElement("strong");
+    price.textContent=`${plan} plan · ${SP.formatCurrency(amount)} `;
+    const anchor=document.createElement("a");
+    anchor.href=link;
+    anchor.target="_blank";
+    anchor.rel="noopener noreferrer";
+    anchor.textContent="Open payment link";
+    details.append(price,anchor);
+    status.textContent="After payment, submit the transaction reference. Subscription access remains pending until the server confirms payment.";
+    submit.disabled=false;
+  }catch(error){
+    details.textContent=`${plan} plan · Display price ${SP.formatCurrency(planDisplayPrices[plan])}`;
+    status.textContent="Could not verify the payment link with the billing service. Try again later; no payment was initiated.";
+    SP.toast("Payment service did not return a valid payment link.","error");
+  }
+}
+document.getElementById("submitPayment").addEventListener("click",async()=>{
+  const transactionId=document.getElementById("transactionId").value.trim();
+  if(!selectedPayment||transactionId.length<6){SP.toast("Choose a plan and enter a valid transaction reference.","error");return;}
+  const button=document.getElementById("submitPayment");
+  button.disabled=true;
+  try{
+    const response=await SP.post("verifyPayment",{transaction_id:transactionId,plan:selectedPayment.plan,amount:selectedPayment.amount,payment_id:selectedPayment.paymentId});
+    if(response.status!=="success")throw new Error(response.message||"Payment was not accepted for review.");
+    document.getElementById("paymentStatus").textContent=response.verified===true?"Payment verified. Refreshing subscription…":"Reference submitted. Waiting for payment verification.";
+    document.getElementById("transactionId").value="";
+    SP.toast(response.verified===true?"Payment verified.":"Payment reference submitted for verification.");
+    if(response.verified===true)loadSubscription();
+  }catch(error){
+    SP.toast(error.message||"Could not submit the payment reference.","error");
+    button.disabled=false;
+  }
+});
 window.addEventListener("DOMContentLoaded",loadSubscription);
 </script>
 </body>
